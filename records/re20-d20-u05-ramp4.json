@@ -1,0 +1,728 @@
+{
+  "provenance": {
+    "commit": "dd8d16c589852c63f8c5c9203e4b04d0783066b6",
+    "codeDirty": false,
+    "startedAt": "2026-12-15T14:58:05.349Z",
+    "node": "v24.23.0",
+    "platform": "win32",
+    "arch": "x64",
+    "args": [
+      "re20",
+      "--out",
+      "records/re20-d20-u05-ramp4.json"
+    ],
+    "elapsedSeconds": 148.7385899
+  },
+  "t2": {
+    "parameters": {
+      "caseId": "2D-1",
+      "re": 20,
+      "physical": {
+        "length": 2.2,
+        "height": 0.41,
+        "diameter": 0.1,
+        "centerX": 0.2,
+        "centerY": 0.2,
+        "density": 1,
+        "nu": 0.001,
+        "meanSpeed": 0.19999999999999998,
+        "maxSpeed": 0.3
+      },
+      "nx": 440,
+      "ny": 82,
+      "diameter": 20,
+      "meanSpeed": 0.05,
+      "maxSpeed": 0.07500000000000001,
+      "nu": 0.05,
+      "dx": 0.005,
+      "dt": 0.00125,
+      "rates": {
+        "tauPlus": 0.65,
+        "tauMinus": 1.7499999999999998,
+        "omegaPlus": 1.5384615384615383,
+        "omegaMinus": 0.5714285714285715
+      }
+    },
+    "setup": {
+      "initial": "rho=1, u=0",
+      "collision": "D2Q9 TRT",
+      "walls": "halfway bounce-back",
+      "obstacle": "cell-center disk, halfway bounce-back",
+      "fluidCells": 35764,
+      "solidCells": 316,
+      "inlet": "Zou/He velocity at first column, parabolic, uy=0",
+      "rampBlocks": 4,
+      "rampSteps": 6100,
+      "startup": "half cosine to target, then constant",
+      "outlet": "Zou/He pressure at last column, rho=1, uy=0",
+      "meanMach": 0.08660254037844388,
+      "inletPeakMach": 0.1299038105676658,
+      "force": "stationary momentum exchange, cylinder only",
+      "referenceDensity": 1
+    },
+    "steps": 94550,
+    "simulatedSeconds": 118.1875,
+    "converged": true,
+    "convergence": {
+      "interval": 1525,
+      "minSteps": 23700,
+      "maxSteps": 240000,
+      "velocityLimit": 0.00001,
+      "cdSpanLimit": 0.0001,
+      "requiredBlocks": 4,
+      "history": [
+        {
+          "step": 1525,
+          "seconds": 1.90625,
+          "velocityChange": 1,
+          "adjacentChange": 0.0018340021412350126,
+          "cdMin": -2.2204460492503127e-15,
+          "cdMax": 0.8635523460197707,
+          "cdMean": 0.34121172996346827,
+          "stableBlocks": 0
+        },
+        {
+          "step": 3050,
+          "seconds": 3.8125,
+          "velocityChange": 0.820836436146709,
+          "adjacentChange": 0.0005789414436818311,
+          "cdMin": 0.864558531975234,
+          "cdMax": 2.6946847811524846,
+          "cdMean": 1.7134820305693241,
+          "stableBlocks": 0
+        },
+        {
+          "step": 4575,
+          "seconds": 5.71875,
+          "velocityChange": 0.4166752003160282,
+          "adjacentChange": 0.00022416335351067116,
+          "cdMin": 2.6961294990523803,
+          "cdMax": 4.917085934015515,
+          "cdMean": 3.8232493481643894,
+          "stableBlocks": 0
+        },
+        {
+          "step": 6100,
+          "seconds": 7.625,
+          "velocityChange": 0.19407249307562582,
+          "adjacentChange": 0.00004211075747712904,
+          "cdMin": 4.918369107600242,
+          "cdMax": 5.914241789573399,
+          "cdMean": 5.609416913909273,
+          "stableBlocks": 0
+        },
+        {
+          "step": 7625,
+          "seconds": 9.53125,
+          "velocityChange": 0.09031632048922587,
+          "adjacentChange": 0.000027604417979800997,
+          "cdMin": 5.657273800235817,
+          "cdMax": 5.8901676606212225,
+          "cdMean": 5.7521057534780375,
+          "stableBlocks": 0
+        },
+        {
+          "step": 9150,
+          "seconds": 11.4375,
+          "velocityChange": 0.06580890828773515,
+          "adjacentChange": 0.000029190339187095372,
+          "cdMin": 5.660871908529946,
+          "cdMax": 5.8585210657570155,
+          "cdMean": 5.77502189229964,
+          "stableBlocks": 0
+        },
+        {
+          "step": 10675,
+          "seconds": 13.34375,
+          "velocityChange": 0.05423591714586496,
+          "adjacentChange": 0.0000315794453941874,
+          "cdMin": 5.692940175855833,
+          "cdMax": 5.858402444190892,
+          "cdMean": 5.768120064036032,
+          "stableBlocks": 0
+        },
+        {
+          "step": 12200,
+          "seconds": 15.25,
+          "velocityChange": 0.04086924542221572,
+          "adjacentChange": 0.00003025386397819559,
+          "cdMin": 5.6926559532326,
+          "cdMax": 5.828864732148084,
+          "cdMean": 5.762036865492728,
+          "stableBlocks": 0
+        },
+        {
+          "step": 13725,
+          "seconds": 17.15625,
+          "velocityChange": 0.031791127215066446,
+          "adjacentChange": 0.000029891825341038188,
+          "cdMin": 5.718388383736946,
+          "cdMax": 5.830135902330156,
+          "cdMean": 5.77714150020193,
+          "stableBlocks": 0
+        },
+        {
+          "step": 15250,
+          "seconds": 19.0625,
+          "velocityChange": 0.02299936811245194,
+          "adjacentChange": 0.000027412860622326565,
+          "cdMin": 5.71596552988833,
+          "cdMax": 5.807090600126363,
+          "cdMean": 5.756278439111592,
+          "stableBlocks": 0
+        },
+        {
+          "step": 16775,
+          "seconds": 20.96875,
+          "velocityChange": 0.016536769755140613,
+          "adjacentChange": 0.000025403723892317685,
+          "cdMin": 5.736843245240091,
+          "cdMax": 5.810858783561038,
+          "cdMean": 5.780307033957098,
+          "stableBlocks": 0
+        },
+        {
+          "step": 18300,
+          "seconds": 22.875,
+          "velocityChange": 0.011047776925380368,
+          "adjacentChange": 0.000022597477460258055,
+          "cdMin": 5.731810256716453,
+          "cdMax": 5.791446560686938,
+          "cdMean": 5.7548685138047535,
+          "stableBlocks": 0
+        },
+        {
+          "step": 19825,
+          "seconds": 24.78125,
+          "velocityChange": 0.006945523383056179,
+          "adjacentChange": 0.000020010841618028016,
+          "cdMin": 5.749869615856199,
+          "cdMax": 5.797655359513855,
+          "cdMean": 5.780301072624636,
+          "stableBlocks": 0
+        },
+        {
+          "step": 21350,
+          "seconds": 26.6875,
+          "velocityChange": 0.00392237893341484,
+          "adjacentChange": 0.000017331406368664884,
+          "cdMin": 5.742737954639759,
+          "cdMax": 5.780701576892104,
+          "cdMean": 5.75578946008523,
+          "stableBlocks": 0
+        },
+        {
+          "step": 22875,
+          "seconds": 28.59375,
+          "velocityChange": 0.002253843481148064,
+          "adjacentChange": 0.000014799339772203118,
+          "cdMin": 5.758596563204495,
+          "cdMax": 5.788543317416888,
+          "cdMean": 5.77870831723525,
+          "stableBlocks": 0
+        },
+        {
+          "step": 24400,
+          "seconds": 30.5,
+          "velocityChange": 0.002270678324352903,
+          "adjacentChange": 0.000012477873287659127,
+          "cdMin": 5.750298681470199,
+          "cdMax": 5.77369726050963,
+          "cdMean": 5.757756775696017,
+          "stableBlocks": 0
+        },
+        {
+          "step": 25925,
+          "seconds": 32.40625,
+          "velocityChange": 0.0029651777049233955,
+          "adjacentChange": 0.000010309940852912337,
+          "cdMin": 5.764119424847353,
+          "cdMax": 5.7822371623482764,
+          "cdMean": 5.776518060583783,
+          "stableBlocks": 0
+        },
+        {
+          "step": 27450,
+          "seconds": 34.3125,
+          "velocityChange": 0.0035664446185186376,
+          "adjacentChange": 0.000008437231388037498,
+          "cdMin": 5.755540110265644,
+          "cdMax": 5.769415237997793,
+          "cdMean": 5.7600032963816945,
+          "stableBlocks": 0
+        },
+        {
+          "step": 28975,
+          "seconds": 36.21875,
+          "velocityChange": 0.003900468705381222,
+          "adjacentChange": 0.000006737054349789218,
+          "cdMin": 5.767360116904384,
+          "cdMax": 5.77786367908723,
+          "cdMean": 5.774299179460637,
+          "stableBlocks": 0
+        },
+        {
+          "step": 30500,
+          "seconds": 38.125,
+          "velocityChange": 0.0040406903546340986,
+          "adjacentChange": 0.0000053172753262166985,
+          "cdMin": 5.759181195100567,
+          "cdMax": 5.767342035544514,
+          "cdMean": 5.762110133157014,
+          "stableBlocks": 0
+        },
+        {
+          "step": 32025,
+          "seconds": 40.03125,
+          "velocityChange": 0.003977586914166208,
+          "adjacentChange": 0.000004073736127379506,
+          "cdMin": 5.76704182503971,
+          "cdMax": 5.77482306475913,
+          "cdMean": 5.772342038737998,
+          "stableBlocks": 0
+        },
+        {
+          "step": 33550,
+          "seconds": 41.9375,
+          "velocityChange": 0.003814092494415636,
+          "adjacentChange": 0.000003060902431125328,
+          "cdMin": 5.761717093648816,
+          "cdMax": 5.76903869442671,
+          "cdMean": 5.763883196954858,
+          "stableBlocks": 0
+        },
+        {
+          "step": 35075,
+          "seconds": 43.84375,
+          "velocityChange": 0.003538868137265143,
+          "adjacentChange": 0.0000022093266439566644,
+          "cdMin": 5.765900799434634,
+          "cdMax": 5.772702910031157,
+          "cdMean": 5.770761657523889,
+          "stableBlocks": 0
+        },
+        {
+          "step": 36600,
+          "seconds": 45.75,
+          "velocityChange": 0.003230924173868287,
+          "adjacentChange": 0.0000015344645848647816,
+          "cdMin": 5.763488506610144,
+          "cdMax": 5.769738729647215,
+          "cdMean": 5.765265206184027,
+          "stableBlocks": 0
+        },
+        {
+          "step": 38125,
+          "seconds": 47.65625,
+          "velocityChange": 0.0028783122053424063,
+          "adjacentChange": 9.958535641387857e-7,
+          "cdMin": 5.7655386944394875,
+          "cdMax": 5.7712199337340495,
+          "cdMean": 5.769570182194601,
+          "stableBlocks": 0
+        },
+        {
+          "step": 39650,
+          "seconds": 49.5625,
+          "velocityChange": 0.0025320406340610634,
+          "adjacentChange": 5.93076043458179e-7,
+          "cdMin": 5.764729676219709,
+          "cdMax": 5.769844339244315,
+          "cdMean": 5.76627537759635,
+          "stableBlocks": 0
+        },
+        {
+          "step": 41175,
+          "seconds": 51.46875,
+          "velocityChange": 0.002182885842772204,
+          "adjacentChange": 3.216641737390894e-7,
+          "cdMin": 5.7656186842010895,
+          "cdMax": 5.770179525116181,
+          "cdMean": 5.768725716549583,
+          "stableBlocks": 0
+        },
+        {
+          "step": 42700,
+          "seconds": 53.375,
+          "velocityChange": 0.0018593837907147845,
+          "adjacentChange": 2.3268109063464272e-7,
+          "cdMin": 5.7656017265102,
+          "cdMax": 5.769633304977115,
+          "cdMean": 5.7669696345774515,
+          "stableBlocks": 0
+        },
+        {
+          "step": 44225,
+          "seconds": 55.28125,
+          "velocityChange": 0.00155514553361414,
+          "adjacentChange": 2.9400470598344615e-7,
+          "cdMin": 5.765915044395721,
+          "cdMax": 5.769447732254221,
+          "cdMean": 5.768163883162498,
+          "stableBlocks": 0
+        },
+        {
+          "step": 45750,
+          "seconds": 57.1875,
+          "velocityChange": 0.0012835775703002748,
+          "adjacentChange": 3.72597096185687e-7,
+          "cdMin": 5.766215805828235,
+          "cdMax": 5.769285760609787,
+          "cdMean": 5.767415714969904,
+          "stableBlocks": 0
+        },
+        {
+          "step": 47275,
+          "seconds": 59.09375,
+          "velocityChange": 0.0010400769925295813,
+          "adjacentChange": 4.254840392539038e-7,
+          "cdMin": 5.766286365401994,
+          "cdMax": 5.768931997401855,
+          "cdMean": 5.767816771796723,
+          "stableBlocks": 0
+        },
+        {
+          "step": 48800,
+          "seconds": 61,
+          "velocityChange": 0.0008291453021286296,
+          "adjacentChange": 4.518568962820978e-7,
+          "cdMin": 5.766648938516151,
+          "cdMax": 5.768910335521769,
+          "cdMean": 5.767679024062277,
+          "stableBlocks": 0
+        },
+        {
+          "step": 50325,
+          "seconds": 62.90625,
+          "velocityChange": 0.000647054730295783,
+          "adjacentChange": 4.5508658809795723e-7,
+          "cdMin": 5.766651022351155,
+          "cdMax": 5.768566262530326,
+          "cdMean": 5.7676230143640215,
+          "stableBlocks": 0
+        },
+        {
+          "step": 51850,
+          "seconds": 64.8125,
+          "velocityChange": 0.0004937403212247413,
+          "adjacentChange": 4.4173739435364854e-7,
+          "cdMin": 5.7669678768308135,
+          "cdMax": 5.768568026872103,
+          "cdMean": 5.767815740005795,
+          "stableBlocks": 0
+        },
+        {
+          "step": 53375,
+          "seconds": 66.71875,
+          "velocityChange": 0.00036591523868480176,
+          "adjacentChange": 4.160382703565155e-7,
+          "cdMin": 5.76695477751261,
+          "cdMax": 5.768280461212907,
+          "cdMean": 5.767532117367973,
+          "stableBlocks": 0
+        },
+        {
+          "step": 54900,
+          "seconds": 68.625,
+          "velocityChange": 0.0002616227244411611,
+          "adjacentChange": 3.827331048594492e-7,
+          "cdMin": 5.767220867243275,
+          "cdMax": 5.768310938438187,
+          "cdMean": 5.767870413488702,
+          "stableBlocks": 0
+        },
+        {
+          "step": 56425,
+          "seconds": 70.53125,
+          "velocityChange": 0.00017800859600965348,
+          "adjacentChange": 3.4483597255901386e-7,
+          "cdMin": 5.767170872422676,
+          "cdMax": 5.768060210476106,
+          "cdMean": 5.767505372630544,
+          "stableBlocks": 0
+        },
+        {
+          "step": 57950,
+          "seconds": 72.4375,
+          "velocityChange": 0.00011290859733585364,
+          "adjacentChange": 3.051705269431919e-7,
+          "cdMin": 5.767409562310737,
+          "cdMax": 5.7681292583547705,
+          "cdMean": 5.767876134850762,
+          "stableBlocks": 0
+        },
+        {
+          "step": 59475,
+          "seconds": 74.34375,
+          "velocityChange": 0.0000648302388262145,
+          "adjacentChange": 2.655841582543109e-7,
+          "cdMin": 5.7673236062517645,
+          "cdMax": 5.767901051145233,
+          "cdMean": 5.767514906665912,
+          "stableBlocks": 0
+        },
+        {
+          "step": 61000,
+          "seconds": 76.25,
+          "velocityChange": 0.000035678056855970066,
+          "adjacentChange": 2.2752884108967618e-7,
+          "cdMin": 5.767541694264752,
+          "cdMax": 5.768000842533687,
+          "cdMean": 5.767856006960475,
+          "stableBlocks": 0
+        },
+        {
+          "step": 62525,
+          "seconds": 78.15625,
+          "velocityChange": 0.000032027409065290325,
+          "adjacentChange": 1.9195922896346764e-7,
+          "cdMin": 5.767431566462612,
+          "cdMax": 5.767793148749986,
+          "cdMean": 5.767541874105338,
+          "stableBlocks": 0
+        },
+        {
+          "step": 64050,
+          "seconds": 80.0625,
+          "velocityChange": 0.00004222227082238682,
+          "adjacentChange": 1.5945659286441213e-7,
+          "cdMin": 5.767628256090467,
+          "cdMax": 5.767910073775372,
+          "cdMean": 5.767825125178561,
+          "stableBlocks": 0
+        },
+        {
+          "step": 65575,
+          "seconds": 81.96875,
+          "velocityChange": 0.00005169610345864582,
+          "adjacentChange": 1.3036573400683718e-7,
+          "cdMin": 5.767507874506637,
+          "cdMax": 5.767725066942815,
+          "cdMean": 5.767574417929618,
+          "stableBlocks": 0
+        },
+        {
+          "step": 67100,
+          "seconds": 83.875,
+          "velocityChange": 0.00005755434968475188,
+          "adjacentChange": 1.047631030678981e-7,
+          "cdMin": 5.767680586045994,
+          "cdMax": 5.767845921382167,
+          "cdMean": 5.767792585716109,
+          "stableBlocks": 0
+        },
+        {
+          "step": 68625,
+          "seconds": 85.78125,
+          "velocityChange": 0.00005998358760422571,
+          "adjacentChange": 8.26222636471955e-8,
+          "cdMin": 5.767561803104303,
+          "cdMax": 5.767685950099394,
+          "cdMean": 5.767605753253987,
+          "stableBlocks": 0
+        },
+        {
+          "step": 70150,
+          "seconds": 87.6875,
+          "velocityChange": 0.000059662483993385516,
+          "adjacentChange": 6.375963594119592e-8,
+          "cdMin": 5.767686186224482,
+          "cdMax": 5.767800587451991,
+          "cdMean": 5.7677632652984805,
+          "stableBlocks": 0
+        },
+        {
+          "step": 71675,
+          "seconds": 89.59375,
+          "velocityChange": 0.00005731947475070134,
+          "adjacentChange": 4.795724820511129e-8,
+          "cdMin": 5.767599909238071,
+          "cdMax": 5.767708596035568,
+          "cdMean": 5.767632549233546,
+          "stableBlocks": 0
+        },
+        {
+          "step": 73200,
+          "seconds": 91.5,
+          "velocityChange": 0.000053571424093310904,
+          "adjacentChange": 3.492743244998528e-8,
+          "cdMin": 5.767666758302816,
+          "cdMax": 5.767768557304022,
+          "cdMean": 5.76773926345994,
+          "stableBlocks": 0
+        },
+        {
+          "step": 74725,
+          "seconds": 93.40625,
+          "velocityChange": 0.000048947158538112086,
+          "adjacentChange": 2.4387688641726616e-8,
+          "cdMin": 5.767626830470972,
+          "cdMax": 5.767720962749582,
+          "cdMean": 5.767653665252989,
+          "stableBlocks": 0
+        },
+        {
+          "step": 76250,
+          "seconds": 95.3125,
+          "velocityChange": 0.00004384920347308579,
+          "adjacentChange": 1.605310878756351e-8,
+          "cdMin": 5.76765990345872,
+          "cdMax": 5.767745930584601,
+          "cdMean": 5.767720991414246,
+          "stableBlocks": 0
+        },
+        {
+          "step": 77775,
+          "seconds": 97.21875,
+          "velocityChange": 0.000038600374440680844,
+          "adjacentChange": 9.702318301977928e-9,
+          "cdMin": 5.767645846726838,
+          "cdMax": 5.767723617861094,
+          "cdMean": 5.767669227368014,
+          "stableBlocks": 0
+        },
+        {
+          "step": 79300,
+          "seconds": 99.125,
+          "velocityChange": 0.00003342886680308289,
+          "adjacentChange": 5.3053736394387815e-9,
+          "cdMin": 5.767660352565252,
+          "cdMax": 5.767729949029094,
+          "cdMean": 5.767707942775238,
+          "stableBlocks": 0
+        },
+        {
+          "step": 80825,
+          "seconds": 101.03125,
+          "velocityChange": 0.00002850458436323907,
+          "adjacentChange": 3.4666431847143e-9,
+          "cdMin": 5.767659277297019,
+          "cdMax": 5.767720962895257,
+          "cdMean": 5.767679995464014,
+          "stableBlocks": 0
+        },
+        {
+          "step": 82350,
+          "seconds": 102.9375,
+          "velocityChange": 0.00002393473565580724,
+          "adjacentChange": 4.174923461924244e-9,
+          "cdMin": 5.767664488298608,
+          "cdMax": 5.76771866246072,
+          "cdMean": 5.767699204082702,
+          "stableBlocks": 0
+        },
+        {
+          "step": 83875,
+          "seconds": 104.84375,
+          "velocityChange": 0.00001978791498186857,
+          "adjacentChange": 5.375379169125168e-9,
+          "cdMin": 5.767668761825374,
+          "cdMax": 5.767715919731136,
+          "cdMean": 5.7676869591652915,
+          "stableBlocks": 0
+        },
+        {
+          "step": 85400,
+          "seconds": 106.75,
+          "velocityChange": 0.000016094919822264355,
+          "adjacentChange": 6.239958962056038e-9,
+          "cdMin": 5.767669994739748,
+          "cdMax": 5.767710692368801,
+          "cdMean": 5.767693767650652,
+          "stableBlocks": 0
+        },
+        {
+          "step": 86925,
+          "seconds": 108.65625,
+          "velocityChange": 0.000012863468229915109,
+          "adjacentChange": 6.692285017526579e-9,
+          "cdMin": 5.767675459141436,
+          "cdMax": 5.7677102847983,
+          "cdMean": 5.767691101864253,
+          "stableBlocks": 0
+        },
+        {
+          "step": 88450,
+          "seconds": 110.5625,
+          "velocityChange": 0.000010080973211020683,
+          "adjacentChange": 6.794885347374348e-9,
+          "cdMin": 5.767675513686802,
+          "cdMax": 5.767705051245037,
+          "cdMean": 5.767690703734297,
+          "stableBlocks": 0
+        },
+        {
+          "step": 89975,
+          "seconds": 112.46875,
+          "velocityChange": 0.000007723075897052495,
+          "adjacentChange": 6.630353079457457e-9,
+          "cdMin": 5.767680351766712,
+          "cdMax": 5.767705064631249,
+          "cdMean": 5.767693280581548,
+          "stableBlocks": 1
+        },
+        {
+          "step": 91500,
+          "seconds": 114.375,
+          "velocityChange": 0.000005756597210741692,
+          "adjacentChange": 6.27493322012835e-9,
+          "cdMin": 5.767680188039889,
+          "cdMax": 5.7677006757937335,
+          "cdMean": 5.767689238970599,
+          "stableBlocks": 2
+        },
+        {
+          "step": 93025,
+          "seconds": 116.28125,
+          "velocityChange": 0.000004144418293931758,
+          "adjacentChange": 5.793385871968508e-9,
+          "cdMin": 5.76768423289244,
+          "cdMax": 5.767701091036746,
+          "cdMean": 5.76769418026224,
+          "stableBlocks": 3
+        },
+        {
+          "step": 94550,
+          "seconds": 118.1875,
+          "velocityChange": 0.000002848222259589099,
+          "adjacentChange": 5.2377997796711755e-9,
+          "cdMin": 5.767683526933562,
+          "cdMax": 5.767697291570607,
+          "cdMean": 5.767688776957187,
+          "stableBlocks": 4
+        }
+      ]
+    },
+    "drag": {
+      "cd": 5.767691369192893,
+      "verdict": "outside-reference",
+      "reference": {
+        "source": "https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=12",
+        "table": 3,
+        "cdMin": 5.57,
+        "cdMax": 5.59
+      },
+      "passed": false,
+      "window": {
+        "firstStep": 88451,
+        "lastStep": 94550
+      }
+    },
+    "pressure": {
+      "frontRho": 1.0252296523742175,
+      "backRho": 1.0027798877360095,
+      "deltaPPa": 0.1197320780704428,
+      "reportOnly": true,
+      "method": "final field, centerline average and linear extrapolation from fluid"
+    },
+    "diagnostics": {
+      "finalFx": 0.1441924322892652,
+      "finalFy": 0.0002717023420100509,
+      "finalCd": 5.767697291570607,
+      "finalCl": 0.010868093680402034,
+      "initialMass": 35763.99999990075,
+      "finalMass": 35900.64687131885,
+      "openDomainRelativeMassChange": 0.003820793854671794
+    }
+  }
+}

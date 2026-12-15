@@ -1,0 +1,195 @@
+{
+  "provenance": {
+    "commit": "a070246e2da4bf1d6f0873cb055e4cff9ca5fa7f",
+    "codeDirty": false,
+    "startedAt": "2026-12-15T14:56:15.553Z",
+    "node": "v24.23.0",
+    "platform": "win32",
+    "arch": "x64",
+    "args": [
+      "channel",
+      "--out",
+      "records/channel.json"
+    ],
+    "elapsedSeconds": 1.2919127
+  },
+  "t1": {
+    "passed": true,
+    "parameters": {
+      "nx": 32,
+      "ny": 16,
+      "nu": 0.08,
+      "peak": 0.02,
+      "column": 16,
+      "initial": "rest",
+      "inlet": "parabolic",
+      "outlet": "pressure"
+    },
+    "steps": 54016,
+    "converged": true,
+    "convergence": {
+      "interval": 64,
+      "minSteps": 1024,
+      "maxSteps": 65536,
+      "changeLimit": 1e-7,
+      "requiredConsecutive": 4,
+      "checks": 844,
+      "firstCheck": {
+        "step": 64,
+        "change": 0.9142009293728686,
+        "adjacentChange": 0.005808892916245481
+      },
+      "finalChecks": [
+        {
+          "step": 53824,
+          "change": 5.357099351471669e-10,
+          "adjacentChange": 9.913393077798734e-8
+        },
+        {
+          "step": 53888,
+          "change": 5.299729743696915e-10,
+          "adjacentChange": 9.807388517440043e-8
+        },
+        {
+          "step": 53952,
+          "change": 5.243153650699535e-10,
+          "adjacentChange": 9.702517180228878e-8
+        },
+        {
+          "step": 54016,
+          "change": 5.187058926073469e-10,
+          "adjacentChange": 9.59876768976072e-8
+        }
+      ]
+    },
+    "relativeL2": 0.0023924413615669152,
+    "relativeL2Limit": 0.01,
+    "profile": [
+      {
+        "y": 0.5,
+        "expectedUx": 0.002421875,
+        "ux": 0.002428095131234215,
+        "uy": -1.0044578088201968e-10
+      },
+      {
+        "y": 1.5,
+        "expectedUx": 0.006796875,
+        "ux": 0.006814042995588924,
+        "uy": -6.132369450742486e-10
+      },
+      {
+        "y": 2.5,
+        "expectedUx": 0.010546875,
+        "ux": 0.010573064470326278,
+        "uy": -1.7556407110270558e-9
+      },
+      {
+        "y": 3.5,
+        "expectedUx": 0.013671875,
+        "ux": 0.013705278103579664,
+        "uy": -3.0896620825048237e-9
+      },
+      {
+        "y": 4.5,
+        "expectedUx": 0.016171875,
+        "ux": 0.016210823282582443,
+        "uy": -4.023140451036791e-9
+      },
+      {
+        "y": 5.5,
+        "expectedUx": 0.018046875,
+        "ux": 0.018089838098601162,
+        "uy": -4.063428858573582e-9
+      },
+      {
+        "y": 6.5,
+        "expectedUx": 0.019296875,
+        "ux": 0.019342441616075012,
+        "uy": -3.0201277351301535e-9
+      },
+      {
+        "y": 7.5,
+        "expectedUx": 0.019921875000000002,
+        "ux": 0.01996872058315949,
+        "uy": -1.117349966734925e-9
+      },
+      {
+        "y": 8.5,
+        "expectedUx": 0.019921875000000002,
+        "ux": 0.019968720583159457,
+        "uy": 1.1173500601985603e-9
+      },
+      {
+        "y": 9.5,
+        "expectedUx": 0.019296875,
+        "ux": 0.019342441616075037,
+        "uy": 3.0201277662846994e-9
+      },
+      {
+        "y": 10.5,
+        "expectedUx": 0.018046875,
+        "ux": 0.01808983809860122,
+        "uy": 4.063428778956412e-9
+      },
+      {
+        "y": 11.5,
+        "expectedUx": 0.016171875,
+        "ux": 0.01621082328258252,
+        "uy": 4.02314024680144e-9
+      },
+      {
+        "y": 12.5,
+        "expectedUx": 0.013671875,
+        "ux": 0.013705278103579728,
+        "uy": 3.08966196134826e-9
+      },
+      {
+        "y": 13.5,
+        "expectedUx": 0.010546875,
+        "ux": 0.010573064470326363,
+        "uy": 1.7556407144886722e-9
+      },
+      {
+        "y": 14.5,
+        "expectedUx": 0.006796875,
+        "ux": 0.006814042995589017,
+        "uy": 6.132369104580877e-10
+      },
+      {
+        "y": 15.5,
+        "expectedUx": 0.002421875,
+        "ux": 0.002428095131234238,
+        "uy": 1.0044571511131339e-10
+      }
+    ]
+  },
+  "t6": {
+    "passed": true,
+    "parameters": {
+      "nx": 32,
+      "ny": 16,
+      "nu": 0.05,
+      "cylinder": {
+        "x": 11,
+        "y": 7,
+        "radius": 3
+      },
+      "xBoundary": "periodic",
+      "yBoundary": "halfway bounce-back",
+      "initial": "s=sin(pi*y/ny), ux=0.02*s, uy=0.006*s^2*cos(2*pi*x/nx) at cell centers"
+    },
+    "steps": 1024,
+    "sampleInterval": 1,
+    "initialMass": 480.00000000000057,
+    "finalMass": 479.9999999999997,
+    "probe": {
+      "x": 2,
+      "y": 7,
+      "initialUx": 0.01990369453344393,
+      "finalUx": 0.00000738035109617657
+    },
+    "maxRelativeDrift": 6.7501559897209436e-15,
+    "worstStep": 574,
+    "relativeDriftLimit": 1e-10
+  }
+}

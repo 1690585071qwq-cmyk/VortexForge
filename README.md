@@ -1,10 +1,32 @@
 # VortexForge — Can You Trust a Simulation?
 
-[打开 T0 自检页](https://vortexforge-teal.vercel.app/) · [查看本次 Node 自检记录](records/t0.json)
+[第02阶段验收报告](reports/VortexForge-第02阶段-Re20圆柱绕流与守恒测试-验收报告.md) · [Re=20 主算例 JSON](records/re20-d20-u05-ramp4.json) · [第01阶段 T0 自检页](https://vortexforge-teal.vercel.app/)
 
-当前交付为第一阶段。页面在浏览器 Worker 中运行六项单格自检，命令行执行相同的 TypeScript 代码。项目已定义圆柱、入口和换算参数，尚未进行流场推进、力测量或 DFG 基准判定。
+**第02阶段，待验收。** Re=20 主算例达到了本项目的稳态判据。实测 Cd = 5.76769，高于 [Schäfer 与 Turek 表 3](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=12) 的 5.5700–5.5900。ΔP = 0.11973 Pa，仅记录。本次交付为命令行与实测记录，线上仍是第01阶段的单格自检页。
 
-## 验收步骤
+## 第02阶段复跑
+
+项目根目录首次安装依赖用 `npm ci`。以下命令在本机计算并写入新文件。已有文件会受到保护，重复运行请改用新文件名。
+
+```sh
+npm run bench:channel -- --out channel.local.json
+npm run bench:re20 -- --out re20.local.json
+```
+
+若要将 JSON 直接输出到标准输出，省略 `--out` 并使用 `npm run --silent bench:re20`。进度和摘要写入标准错误。无论 Cd 是否在参考区间内，已完成的算例都保留判定与参数记录。
+
+| 退出码 | 含义 |
+| --- | --- |
+| 0 | 满足对应检查 |
+| 1 | 参数、文件或运行错误 |
+| 2 | 已收敛但超出参考区间或误差门槛。当前 Re=20 主算例预期返回 2 |
+| 3 | 在步数上限内未收敛，不给出稳态 Cd |
+
+默认直径 20 格、格子平均速度 0.05、半余弦缓启动 4 个检查段。可传入 `--diameter`、`--speed`、`--ramp-blocks`、`--max-steps`。用 `--ramp-blocks 0` 可复现旧版突加入口。算法见[流场模块](src/solver/flow.ts)、[直通道与闭域检查](src/benchmarks/channel.ts)、[收敛和判定](src/benchmarks/re20.ts)。
+
+`npm test` 会重算 T1 和 T6、核验 T2 记录并覆盖短程算例。完整的 T2 复跑由上面的 `bench:re20` 命令执行。自动化测试通过与 Cd 在参考区间内是两个独立结论。
+
+## 第01阶段验收步骤
 
 1. 打开网页，查看六项结果。展开「平衡态矩恢复」，核对输入密度、速度、最大绝对偏差与允许偏差。
 2. 在左图选择 2 号方向，确认速度为 (0, 1)、权重为 1/9，4 号方向高亮。选择 0 号时，反向也是 0。
@@ -51,7 +73,7 @@ Vercel 托管的是本地构建出的 `dist/` 内容。当前 Git 仓库仅保�
 | 阶段 | 验收内容 |
 | --- | --- |
 | [第01阶段 · 验收报告](reports/VortexForge-第01阶段-求解器骨架与T0自检-验收报告.md) | 本地 Git 仓库、TypeScript 工程、D2Q9 / TRT 核心、T0、Vercel 自检页 |
-| 2 | 流场推进与边界、泊肃叶流 T1、质量守恒 T6、Re = 20 CLI 复跑与带参数的收敛记录 T2。Cd 单独判定，ΔP 仅报告。未过关则留在本段排查 |
+| [第02阶段 · 验收报告](reports/VortexForge-第02阶段-Re20圆柱绕流与守恒测试-验收报告.md) | 流场推进与边界、泊肃叶流 T1、质量守恒 T6、Re = 20 CLI 复跑与带参数的收敛记录 T2。Cd 单独判定，ΔP 仅报告 |
 | 3 | 核对 DFG 参考区间，进行 T4 合成信号测试，完成 Re = 100 预计算、来源记录和 T3 分指标判定 |
 | 4 | 同次仿真的长短窗证据卡、判定规则、指标与来源核查、部署 |
 | 5 | P1 现场复算、沙盒、马赫数对照与 T5 压力测试。P2 视时间另行安排 |
