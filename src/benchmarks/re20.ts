@@ -62,15 +62,21 @@ export interface Options {
   diameter?: number
   meanSpeed?: number
   maxSteps?: number
+  rampBlocks?: number
 }
 
 /** Users can set a step budget. Reaching it never implies convergence. */
 export function runRe20(options: Options = {}, onBlock?: (block: Block) => void) {
   const p = dfgParameters('2D-1', options.diameter, options.meanSpeed)
   const { nx, ny, nu, diameter, meanSpeed } = p
-  // One acoustic round trip per block, at least two advective transit times before acceptance.
+  // Smooth startup suppresses the outlet's odd/even mode. The ramp is excluded
+  // from the subsequent two advective transit times and all measured blocks.
   const interval = Math.ceil(2 * nx / Math.sqrt(CS2))
-  const minSteps = Math.ceil(2 * nx / meanSpeed)
+  const rampBlocks = options.rampBlocks ?? 4
+  const rampSteps = rampBlocks * interval
+  if (!Number.isSafeInteger(rampBlocks) || rampBlocks < 0 || !Number.isSafeInteger(rampSteps))
+    throw new RangeError('Expected a nonnegative integer rampBlocks')
+  const minSteps = rampSteps + Math.ceil(2 * nx / meanSpeed)
   const maxSteps = options.maxSteps ?? Math.ceil(600 * diameter / meanSpeed)
   if (!Number.isSafeInteger(maxSteps) || maxSteps <= 0) throw new RangeError('Expected a positive integer maxSteps')
   const velocityLimit = 1e-5, cdSpanLimit = 1e-4, requiredBlocks = 4
@@ -87,7 +93,8 @@ export function runRe20(options: Options = {}, onBlock?: (block: Block) => void)
 
   while (flow.steps < maxSteps && stableBlocks < requiredBlocks) {
     if ((flow.steps + 1) % interval === 0) velocities(flow, solid, adjacent)
-    flow.step()
+    const n = flow.steps + 1
+    flow.step(n < rampSteps ? (1 - Math.cos(Math.PI * n / rampSteps)) / 2 : 1)
     const cd = flow.fx * normalization
     if (!Number.isFinite(cd)) throw new Error('Invalid cylinder force at step ' + flow.steps)
     cdMin = Math.min(cd, cdMin)
@@ -128,6 +135,7 @@ export function runRe20(options: Options = {}, onBlock?: (block: Block) => void)
       initial: 'rho=1, u=0', collision: 'D2Q9 TRT', walls: 'halfway bounce-back',
       obstacle: 'cell-center disk, halfway bounce-back', fluidCells, solidCells: nx * ny - fluidCells,
       inlet: 'Zou/He velocity at first column, parabolic, uy=0',
+      rampBlocks, rampSteps, startup: rampSteps ? 'half cosine to target, then constant' : 'abrupt',
       outlet: 'Zou/He pressure at last column, rho=1, uy=0',
       meanMach: meanSpeed / Math.sqrt(CS2), inletPeakMach: p.maxSpeed / Math.sqrt(CS2),
       force: 'stationary momentum exchange, cylinder only', referenceDensity: 1,

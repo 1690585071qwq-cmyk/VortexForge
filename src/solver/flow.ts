@@ -82,7 +82,9 @@ export class Flow {
     return sum
   }
 
-  step() {
+  /** Ramp the prescribed inlet from rest without changing its spatial profile. */
+  step(inletScale = 1) {
+    if (!(inletScale >= 0 && inletScale <= 1)) throw new RangeError('Expected an inlet scale in [0, 1]')
     const a = this.current, b = this.next, src = this.source
     const { nx, ny, inlet, solid } = this
     const { omegaPlus: even, omegaMinus: odd } = this.rates
@@ -106,7 +108,7 @@ export class Flow {
         // Zou/He with transverse velocity zero. Wall-reflected known links
         // are already present at corner cells before reconstructing x links.
         if (inlet && x === 0) {
-          const u = inlet[y]!
+          const u = inlet[y]! * inletScale
           const jx = u * (f0 + f2 + f4 + 2 * (f3 + f6 + f7)) / (1 - u)
           f1 = f3 + (2 / 3) * jx
           f5 = f7 + 0.5 * (f4 - f2) + jx / 6

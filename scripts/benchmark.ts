@@ -25,11 +25,11 @@ function main() {
     args: process.argv.slice(3),
     options: {
       diameter: { type: 'string' }, speed: { type: 'string' }, 'max-steps': { type: 'string' },
-      out: { type: 'string' }, help: { type: 'boolean' },
+      'ramp-blocks': { type: 'string' }, out: { type: 'string' }, help: { type: 'boolean' },
     },
   })
   if (values.help) {
-    console.log('npm run bench:re20 -- [--diameter 20] [--speed 0.05] [--max-steps N] [--out FILE]')
+    console.log('npm run bench:re20 -- [--diameter 20] [--speed 0.05] [--ramp-blocks 4] [--max-steps N] [--out FILE]')
     console.log('npm run bench:channel -- [--out FILE]')
     console.log('Exit codes: 0 passed, 1 error, 2 outside reference / failed tolerance, 3 no convergence.')
     return
@@ -63,6 +63,7 @@ function main() {
   let blockCount = 0
   const t2 = runRe20({
     diameter: Number(values.diameter ?? 20), meanSpeed: Number(values.speed ?? 0.05),
+    rampBlocks: values['ramp-blocks'] === undefined ? undefined : Number(values['ramp-blocks']),
     maxSteps: values['max-steps'] === undefined ? undefined : Number(values['max-steps']),
   }, b => {
     if (++blockCount % 5 === 0 || b.stableBlocks > 0) {
