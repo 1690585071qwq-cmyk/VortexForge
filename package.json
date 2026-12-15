@@ -14,7 +14,9 @@
     "test": "node --test tests/*.test.ts",
     "check:t0": "node scripts/check-t0.ts",
     "bench:channel": "node scripts/benchmark.ts channel",
-    "bench:re20": "node scripts/benchmark.ts re20"
+    "bench:re20": "node scripts/benchmark.ts re20",
+    "bench:re100": "node scripts/re100.ts",
+    "analyze:re100": "node scripts/analyze-re100.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

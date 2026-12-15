@@ -7,6 +7,8 @@ export interface FlowOptions {
   nu: number
   /** Absent for periodic x. Otherwise a prescribed horizontal velocity for each inlet row. */
   inlet?: Float64Array
+  /** At the pressure outlet, prescribe zero uy or copy it from the adjacent interior column. */
+  outletUy?: 'zero' | 'extrapolate'
   solid?: Uint8Array
   initialVelocity?: (x: number, y: number) => [number, number]
 }
@@ -17,6 +19,7 @@ export class Flow {
   readonly ny: number
   readonly rates: TrtRates
   private readonly inlet?: Float64Array
+  private readonly outletUy: 'zero' | 'extrapolate'
   private readonly solid: Uint8Array
   private readonly source: Int32Array
   private readonly links: Int32Array
@@ -26,7 +29,7 @@ export class Flow {
   fx = 0
   fy = 0
 
-  constructor({ nx, ny, nu, inlet, solid, initialVelocity }: FlowOptions) {
+  constructor({ nx, ny, nu, inlet, solid, initialVelocity, outletUy = 'zero' }: FlowOptions) {
     if (!Number.isInteger(nx) || !Number.isInteger(ny) || nx < 3 || ny < 2 || Q * nx * ny > 0x7fffffff)
       throw new RangeError('Expected a grid with nx >= 3, ny >= 2 and 32-bit population indices')
     if (solid && (solid.length !== nx * ny || solid.every(v => v !== 0)))
@@ -37,6 +40,9 @@ export class Flow {
     this.ny = ny
     this.rates = trtRates(nu)
     this.inlet = inlet?.slice()
+    if (!['zero', 'extrapolate'].includes(outletUy) || (!inlet && outletUy !== 'zero'))
+      throw new RangeError('Invalid pressure outlet')
+    this.outletUy = outletUy
     this.solid = solid?.slice() ?? new Uint8Array(nx * ny)
     this.current = new Float64Array(Q * nx * ny)
     this.next = new Float64Array(this.current.length)
@@ -47,6 +53,7 @@ export class Flow {
         const k = y * nx + x
         if (this.solid[k]) {
           if (inlet && (x === 0 || x === nx - 1)) throw new RangeError('An open boundary must be fluid')
+          if (outletUy === 'extrapolate' && x === nx - 2) throw new RangeError('Outlet needs a fluid neighbor')
           continue
         }
         const j = Q * k
@@ -105,7 +112,7 @@ export class Flow {
         let f5 = a[src[j + 5]!]!, f6 = a[src[j + 6]!]!
         let f7 = a[src[j + 7]!]!, f8 = a[src[j + 8]!]!
 
-        // Zou/He with transverse velocity zero. Wall-reflected known links
+        // Zou/He. Wall-reflected known links
         // are already present at corner cells before reconstructing x links.
         if (inlet && x === 0) {
           const u = inlet[y]! * inletScale
@@ -115,9 +122,11 @@ export class Flow {
           f8 = f6 + 0.5 * (f2 - f4) + jx / 6
         } else if (inlet && x === nx - 1) {
           const jx = f0 + f2 + f4 + 2 * (f1 + f5 + f8) - 1 // rho_out = 1
+          // Previous column has already advanced to this time level. TRT conserves momentum.
+          const jy = this.outletUy === 'extrapolate' ? moments(b, j - Q).uy : 0
           f3 = f1 - (2 / 3) * jx
-          f6 = f8 + 0.5 * (f4 - f2) - jx / 6
-          f7 = f5 + 0.5 * (f2 - f4) - jx / 6
+          f6 = f8 + 0.5 * (f4 - f2) - jx / 6 + jy / 2
+          f7 = f5 + 0.5 * (f2 - f4) - jx / 6 - jy / 2
         }
 
         // The four pairs of collideTRT, unrolled to fuse pull and collision.
@@ -130,6 +139,9 @@ export class Flow {
         const cx = (f1 - f3 + f5 - f6 - f7 + f8) * scale
         const cy = (f2 - f4 + f5 + f6 - f7 - f8) * scale
         const base = 1 - (cx * cx + cy * cy) / 6
+        if (!Number.isFinite(cx + cy) || !Number.isFinite(base)) {
+          throw new RangeError(`Invalid velocity at (${x},${y}) on step ${this.steps + 1}`)
+        }
         const axis = rho / 9, diagonal = rho / 36
         b[j] = f0 - even * (f0 - 4 * axis * base)
         let e = even * ((f1 + f3) * 0.5 - axis * (base + 0.5 * cx * cx))
