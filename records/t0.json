@@ -1,0 +1,50 @@
+[
+  {
+    "id": "weights",
+    "label": "权重归一化",
+    "method": "将各方向权重乘以 36，逐项核对整数 16、4、1，再检查总和是否为 36。",
+    "tolerance": 0,
+    "residual": 0,
+    "passed": true
+  },
+  {
+    "id": "opposite",
+    "label": "反向索引",
+    "method": "检查 9 个不同的速度向量。每个方向与其反向之和为零，反向两次回到原方向。",
+    "tolerance": 0,
+    "residual": 0,
+    "passed": true
+  },
+  {
+    "id": "isotropy",
+    "label": "格子各向同性",
+    "method": "检查零至四阶加权矩。零阶为 1，任一坐标的幂次为奇数时该矩为零。x²、y²、x⁴、y⁴ 的加权矩为 1/3，x²y² 的加权矩为 1/9。",
+    "tolerance": 7.105427357601002e-15,
+    "residual": 2.220446049250313e-16,
+    "passed": true
+  },
+  {
+    "id": "equilibrium",
+    "label": "平衡态矩恢复",
+    "method": "由密度 1.13 和速度 (0.042, −0.019) 构造平衡分布，再从九个分量恢复密度和速度。",
+    "tolerance": 7.105427357601002e-15,
+    "residual": 6.661338147750939e-16,
+    "passed": true
+  },
+  {
+    "id": "relaxation",
+    "label": "TRT 松弛参数",
+    "method": "取格子黏度 ν = 0.05，检查 τ⁺ = 0.65、τ⁻ = 1.75 和 (τ⁺ − ½)(τ⁻ − ½) = 3/16。",
+    "tolerance": 7.105427357601002e-15,
+    "residual": 2.220446049250313e-16,
+    "passed": true
+  },
+  {
+    "id": "collision",
+    "label": "碰撞前后质量与动量",
+    "method": "扰动平衡分布的东向和西南向分量，执行一次 TRT 碰撞，比较总质量及 x、y 方向动量。",
+    "tolerance": 7.105427357601002e-15,
+    "residual": 2.220446049250313e-16,
+    "passed": true
+  }
+]

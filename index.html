@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="在浏览器中检查 D2Q9 格子权重、方向配对和 TRT 碰撞守恒，逐项核对数值偏差与容差。">
+    <link rel="icon" href="/mark.svg" type="image/svg+xml">
+    <title>VortexForge — Can You Trust a Simulation?</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap" aria-label="站点导航">
+        <div class="brand"><img alt="" src="/mark.svg" width="36" height="36">VortexForge</div>
+        <span class="tagline" lang="en">Can You Trust a Simulation?</span>
+        <button id="about" class="plain" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2.5-10-1v14c4-1.5 8-1 10 1 2-2 6-2.5 10-1V5c-4-1.5-8-1-10 1v14"/></svg>
+          方法说明
+        </button>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <div class="eyebrow" lang="en">T0 &nbsp;/&nbsp; SOLVER CHECK</div>
+          <h1>求解器自检</h1>
+          <p>检查 D2Q9 的九个速度方向，以及 TRT 碰撞前后的质量与动量。</p>
+        </div>
+        <div class="actions">
+          <button id="download" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            下载 JSON
+          </button>
+          <button id="run" class="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 10A8.7 8.7 0 0 0 5 6.9L3 9m0-6v6h6M3.5 14A8.7 8.7 0 0 0 19 17.1l2-2.1m0 6v-6h-6"/></svg>
+            重新自检
+          </button>
+        </div>
+      </div>
+      <div class="panels">
+        <section class="lattice">
+          <div class="panel-heading">
+            <h2>D2Q9 速度集</h2>
+            <span class="legend"><span>选中</span><span>反向</span></span>
+          </div>
+          <div class="drawing">
+            <div id="grid" role="group" aria-label="选择速度方向"></div>
+            <svg class="axes" viewBox="0 0 75 70" aria-hidden="true">
+              <path d="M15 24v32h33m-37-28 4-5 4 5m25 24 5 4-5 4"/>
+              <text x="56" y="60">x</text><text x="11" y="14">y</text>
+            </svg>
+          </div>
+          <p class="hint">点击格点，查看方向与配对</p>
+          <dl id="readout" aria-live="polite">
+            <div><dt>方向 i</dt><dd id="index"></dd></div>
+            <div><dt>速度 cᵢ</dt><dd id="velocity"></dd></div>
+            <div><dt>权重 wᵢ</dt><dd id="weight"></dd></div>
+            <div><dt>反向 opp</dt><dd id="opposite"></dd></div>
+          </dl>
+        </section>
+        <section class="report">
+          <div class="panel-heading">
+            <h2>自检结果</h2>
+            <span id="status" role="status">等待运行</span>
+          </div>
+          <div class="columns"><span>检查项</span><span>最大绝对偏差</span></div>
+          <div id="results"></div>
+          <div class="runtime">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+            浏览器本地计算
+            <span id="updated"></span>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+        <p><strong>检验范围</strong>本页只检查单个格点。DFG 圆柱绕流基准尚未运行，流场精度仍待检验。</p>
+      </aside>
+      <noscript>请启用 JavaScript 以在本机运行自检。</noscript>
+    </main>
+    <dialog aria-labelledby="methods">
+      <div class="panel-heading">
+        <h2 id="methods">方法说明</h2>
+        <form method="dialog"><button class="plain" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form>
+      </div>
+      <article>
+        <h3>一个格点上的九个方向</h3>
+        <p>D2Q9 在二维空间中使用九个速度向量。0 号静止，权重为 4/9。四个轴向各占 1/9，四个对角方向各占 1/36。选中一个方向即可查看与它相反的方向。</p>
+        <h3>碰撞时哪些量应保持不变？</h3>
+        <p>TRT 将一对相反方向的分布拆成偶分量和奇分量，分别按 1/τ⁺ 和 1/τ⁻ 松弛。这里取 Λ = (τ⁺ − ½)(τ⁻ − ½) = 3/16。无外力时，碰撞应保持质量和两个方向的动量。</p>
+        <h3>如何读偏差？</h3>
+        <p>展开任一行查看计算方法。每项取实测量与预期值之差的绝对值，再取其中最大值。整数关系要求完全相等。量级约为 1 的浮点运算允许 32 倍机器精度，约 7.11 × 10⁻¹⁵。</p>
+        <p>可下载本次 JSON，和命令行 <code>npm run --silent check:t0</code> 的结果逐项对照。</p>
+        <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1029/2023WR034770">查阅 TRT 公式及 D2Q9 权重 ↗</a>
+      </article>
+    </dialog>
+  </body>
+</html>
