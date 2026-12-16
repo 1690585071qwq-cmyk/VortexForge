@@ -1,122 +1,108 @@
 # VortexForge — Can You Trust a Simulation?
 
-[打开交互证据卡](https://vortexforge-teal.vercel.app/) · [流体沙盒](https://vortexforge-teal.vercel.app/sandbox.html) · [第05阶段验收报告](reports/VortexForge-第05阶段-现场复算与流体沙盒及压力测试-验收报告.md) · [原始力序列与涡量场](records/re100-d20-zero.json) · [T3 判定与频谱](records/t3-d20-zero.json) · [T0 自检页](https://vortexforge-teal.vercel.app/self-check.html)
+[**Open the evidence card**](https://vortexforge-teal.vercel.app/) · [Watch the demo](https://vortexforge-teal.vercel.app/demo.html) · [GitHub](https://github.com/1690585071qwq-cmyk/VortexForge) · [中文复跑手册](docs/reproduction.zh-CN.md)
 
-**第05阶段已上线，待验收。** 在同一次 Re=100 仿真中，短窗与长窗的 St 保留五位小数都是 0.29912。末尾 1 秒只有 2 个完整周期，低于最低要求 8 个，三项均证据不足。切换到「稳定段长采样窗」，末尾 6 秒有 17 个完整周期。按 [Schäfer 与 Turek 表 4](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=13) 分别判断，St 在参考范围内，Cd_max = 3.42655 和 Cl_max = 1.10679 均高于上限。
+VortexForge helps students decide which results they can cite from a simulation of flow past a cylinder. Change the sampling window to see how much evidence supports each number.
 
-## 第05阶段复核
+## Try it in 30 seconds
 
-1. **现场复算**　首页点击「现场复算」再点击「开始完整复算」。[浏览器 Worker](src/replay.worker.ts) 从静止推进 96,000 步。可取消、重启或继续查看原有证据。完成后可切换来源，从「数据来源」下载本次 JSON。浏览器实测时间覆盖初始化到末帧涡量计算，设备及负载会影响耗时。[本机样本](records/re100-browser-d20-zero.json) 耗时 90.947 s。
-2. **马赫数对照**　在相同 Re、网格和物理采样时刻下，对比格子平均速度 [0.025](records/t3-d20-zero-u025.json)、[0.050](records/t3-d20-zero.json) 和 [0.100](records/t3-d20-zero-u10.json)。三组均未发散，力系数峰值仍全部超界。速度变化同时影响 Ma、τ⁺、时间步长和启动时长，不能据此分配各项误差。
-3. **流体沙盒**　拖动画笔或橡皮擦，也可聚焦画布后用方向键移动、按空格绘制。雷诺数范围为 20–500，参考直径固定为 12 格。编辑会重建边界，保留未变流体格点的速度，密度重新初始化为 1。失稳时恢复默认圆柱和 Re = 150。仅用于定性观察。
-4. **T5 压力测试**　[脚本](scripts/stress-sandbox.ts)在 Node Worker 中调用与网页相同的[沙盒核心](src/sandbox.ts)，随机操作 600 秒，定期注入非有限值和高流速失稳条件，检查回退后能否继续推进。[查看实测日志](records/t5-sandbox.json)。缩短时长只用于快速自测。
+1. Start on **短采样窗** (short window). The Strouhal number, a measure of vortex shedding frequency, reads **0.29912**. The last second contains **2 complete cycles**. With fewer than 8, all three metrics show **证据不足** (insufficient evidence).
+2. Click **稳定段长采样窗** (long window). The wake stays fixed as the window expands to **17 cycles** over six seconds. The Strouhal number still rounds to **0.29912**. Now there’s enough evidence to say it falls within range. Peak drag and lift both exceed their limits.
+3. Open **查看判定明细** (details) to inspect the cycles behind each verdict.
 
-首次运行先执行 `npm ci`，输出文件请使用新名字。以下命令依次复核浏览器记录、重做两组对照和运行完整 T5。
+[![The wake at 24 seconds above the lift trace from the same run. Blue marks the last six seconds and orange marks the last second.](records/re100-d20-zero.svg)](https://vortexforge-teal.vercel.app/)
 
-```sh
-npm run analyze:re100 -- --input records/re100-browser-d20-zero.json --out browser-check.local.json
-npm run bench:re100 -- --diameter 20 --speed 0.025 --outlet zero --steps 192000 --stride 8 --out low.local.json
-npm run analyze:re100 -- --input low.local.json --out low-t3.local.json
-npm run bench:re100 -- --diameter 20 --speed 0.1 --outlet zero --steps 48000 --stride 2 --out high.local.json
-npm run analyze:re100 -- --input high.local.json --out high-t3.local.json
-npm run stress:sandbox -- --seconds 600 --seed 20261216 --out stress.local.json
-```
+## What the solver measured
 
-## 复核交互证据卡
+### Re = 100 · Periodic flow (DFG 2D-2)
 
-- 两个采样窗共享 24 s 的末帧。指向或轻触图表读取格点、时序样本、逐周期 St 或频谱幅值。「查看判定明细」列出实际使用的完整周期及各项检查。
-- [构建检查](scripts/web-data.ts)对照五份预计算原始文件、T3 记录和分析结果。浏览器单独加载主算例，校验 SHA-256 后调用[共用分析器](src/analysis/re100.ts)。「数据来源」支持下载当前来源的原始 JSON，分别标明 Node 预计算或浏览器实测耗时。
-- 本地首次执行 `npm ci`，再运行 `npm test`、`npm run build` 和 `npm run preview`。使用终端给出的 localhost 地址，或通过 HTTPS 访问，以便使用浏览器的 SHA-256 校验。
-- 逐周期范围描述观测波动，FFT 格距描述频率采样。判定门槛为教学用工程约定，不能据此给出统计置信区间。
+The [raw run](records/re100-d20-zero.json) contains 24,000 force samples, one every millisecond of simulation time. Both windows end at step 96,000. The [analysis](records/t3-d20-zero.json) compares each metric with [Schäfer & Turek (1996), Table 4](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=13).
 
-![同一主算例的末帧涡量和升力系数，蓝色为长窗，橙色为短窗](records/re100-d20-zero.svg)
+| Metric | Reference | Short¹ (23.001–24.000 s) | Long (18.001–24.000 s) | Long-window verdict |
+| --- | ---: | ---: | ---: | --- |
+| Strouhal number (St) | 0.295–0.305 | 0.29912 | 0.29912 | Within range |
+| Peak drag coefficient (Cd_max) | 3.22–3.24 | 3.42421 | 3.42655 | Above range |
+| Peak lift coefficient (Cl_max) | 0.99–1.01 | 1.10573 | 1.10679 | Above range |
 
-## 第03阶段复跑
+¹ All three short-window estimates have insufficient evidence. Times show the first and last samples.
 
-首次安装用 `npm ci`。只想核对判定时，运行 `npm test` 和 `npm run analyze:re100 -- --out t3.local.json` 即可。分析器默认读取归档的 20 格主算例。以下两条命令从静止重算 24 秒物理时间并分析新记录。
+### Re = 20 · Steady flow (DFG 2D-1)
+
+The [steady run](records/re20-d20-u05-ramp4.json) met the [convergence criteria](src/benchmarks/re20.ts) after 94,550 steps. Only drag enters the comparison with [Schäfer & Turek, Table 3](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=12).
+
+| Metric | Measured | Reference used | Verdict |
+| --- | ---: | ---: | --- |
+| Drag coefficient (Cd) | 5.76769 | 5.5700–5.5900 | Above range |
+| Pressure difference (ΔP) | 0.11973 Pa | — | Report only |
+
+## How the card decides
+
+The paper supplies the benchmark ranges. The [thresholds](src/analysis/rules.ts) and [decision logic](src/analysis/evidence.ts) are engineering choices for this project. Open **判定规则** (rules) to inspect them.
+
+1. **Check for startup effects.** Exclude the inlet ramp and two channel transit times. In the six seconds before the window, compare the last three groups of four cycles. Relative drift limits are 1% for period, 0.5% for mean drag, 2% for peak-to-peak lift and 1% for mean lift scaled by peak-to-peak lift.
+2. **Count complete cycles.** [Interpolate rising zero crossings](src/analysis/signal.ts) of mean-centered lift. Compute St = D / (Ū × mean period) using cylinder diameter D and mean inlet speed Ū. Take the maximum of each signed force coefficient over complete cycles. Require at least 8 cycles and agreement within 3% between the crossing frequency and the Hann-windowed FFT peak.
+3. **Check each metric.** Repeat the drift checks on moving groups of four cycles. Split the cycles into halves and compare estimates. The limits are 1% for St, 0.5% for Cd_max and 2% for Cl_max. A failed check or a cycle range crossing a reference boundary means **insufficient evidence** for the affected metrics. Otherwise report **within** or **outside** the reference range.
+
+Cycle ranges describe observed variation. FFT bin spacing describes the frequency grid. Neither provides a statistical confidence interval.
+
+## What changes the force estimates?
+
+Each [Re = 100 comparison](records/) varies one input while preserving physical sampling times. Both peaks stayed above range in all five long windows.
+
+| Change from baseline | St | Cd_max | Cl_max |
+| --- | ---: | ---: | ---: |
+| [Baseline · 20 cells across the cylinder, lattice speed 0.050](records/t3-d20-zero.json) | 0.29912 | 3.42655 | 1.10679 |
+| [Extrapolate transverse outlet velocity instead of fixing it at zero](records/t3-d20-extrapolate.json) | 0.29913 | 3.42488 | 1.10637 |
+| [Resolve the diameter with 30 cells](records/t3-d30-zero.json) | 0.30000 | 3.37482 | 1.06880 |
+| [Lower lattice speed to 0.025](records/t3-d20-zero-u025.json) | 0.29882 | 3.36991 | 1.07597 |
+| [Raise lattice speed to 0.100](records/t3-d20-zero-u10.json) | 0.30233 | 3.63811 | 1.26110 |
+
+The finer grid reduced both peaks, but two grids cannot establish a convergence order. Changing lattice speed also changes Mach number, relaxation time, time step and ramp duration. Their individual contributions remain unresolved. The [solver](src/solver/flow.ts) uses halfway bounce-back on a stair-stepped cylinder. Interpolated bounce-back remains untested.
+
+The benchmarks cover two-dimensional flow at low Reynolds numbers. In the separate [fluid sandbox](https://vortexforge-teal.vercel.app/sandbox.html), you can draw obstacles and change the Reynolds number to explore the wake qualitatively.
+
+<a name="第05阶段复核"></a>
+
+## Reproduce the results
+
+Try the [solver self-check](https://vortexforge-teal.vercel.app/self-check.html) in your browser, or run the checks below with Node.js 22.18+ and npm. From the project root, run `npm ci` once, then `npm test` and `npm run build`. Use `npm run preview` to serve the local build. Choose new output filenames on repeat runs.
+
+| Check | Command |
+| --- | --- |
+| [T0 · Lattice and collision checks](records/t0.json) | `npm run --silent check:t0` |
+| [T1 · Poiseuille flow and T6 · Mass conservation](records/channel.json) | `npm run bench:channel -- --out channel.local.json` |
+| T2 · Re = 20 from rest | `npm run bench:re20 -- --out re20.local.json` |
+| T3 · Reanalyze the archived Re = 100 run | `npm run analyze:re100 -- --out t3.local.json` |
+| [T4 · Known 3 Hz signal with a transient](tests/synthetic.test.ts) | `node --test tests/synthetic.test.ts` |
+| [T5 · Ten-minute sandbox stress test](records/t5-sandbox.json) | `npm run stress:sandbox -- --seconds 600 --seed 20261216 --out stress.local.json` |
+
+**T2 returns exit code 2** after saving the result because drag exceeds the reference range. For T3, read `short.metrics` and `long.metrics` in the output JSON. To recompute the flow from rest, run both commands below.
 
 ```sh
 npm run bench:re100 -- --out re100.local.json
 npm run analyze:re100 -- --input re100.local.json --out replay.local.json
 ```
 
-每次写入请使用新文件名。模拟器可加 `--diameter 30` 或 `--outlet extrapolate` 复现两组对照。分析成功只表示生成完整报告，各指标结论请查看 `short.metrics` 和 `long.metrics`。原始文件与分析结果由 `source.sha256` 配对。`node scripts/plot-re100.ts` 从已归档的主算例重新绘制上图。
+In the browser, **现场复算** → **开始完整复算** runs the same [TypeScript solver](src/benchmarks/re100.ts) in a [Web Worker](src/replay.worker.ts). **数据来源** (source) shows the archived run’s Git revision and SHA-256 digest and lets you download the selected record. One [browser run](records/re100-browser-d20-zero.json) took 90.947 s. Timing depends on the device and load.
 
-[判定规则](src/analysis/rules.ts)集中定义采样窗、稳定性门槛、最少周期数、FFT 交叉检查和各项参考区间。[频率测量](src/analysis/signal.ts)与[窗口判定](src/analysis/evidence.ts)可直接由 Node 和浏览器共用。FFT 格点间隔和逐周期波动均不代表统计置信区间。
+<a name="分段验收"></a>
 
-## 第02阶段复跑
+See the [Chinese reproduction guide](docs/reproduction.zh-CN.md) for the comparison commands, numerical methods and [experiment reports](docs/reproduction.zh-CN.md#分段验收).
 
-第02阶段已验收。Re=20 主算例达到了本项目的稳态判据。实测 Cd = 5.76769，高于 [Schäfer 与 Turek 表 3](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=12) 的 5.5700–5.5900。ΔP = 0.11973 Pa，仅记录。[查看 Re=20 主算例 JSON](records/re20-d20-u05-ramp4.json)。
+## User observations
 
-项目根目录首次安装依赖用 `npm ci`。以下命令在本机计算并写入新文件。已有文件会受到保护，重复运行请改用新文件名。
+The [optional anonymous trial](https://vortexforge-teal.vercel.app/trial.html) shows two other windows from the same run and asks which result you would cite and what evidence you still need. Responses stay on your device. No participant observations have been recorded (n = 0). The [facilitator sheet](submission/trial-record.zh-CN.md) includes a blank form. Run `node scripts/trial.ts` to regenerate the offline page from the archived data.
 
-```sh
-npm run bench:channel -- --out channel.local.json
-npm run bench:re20 -- --out re20.local.json
-```
+## Demo materials
 
-若要将 JSON 直接输出到标准输出，省略 `--out` 并使用 `npm run --silent bench:re20`。进度和摘要写入标准错误。无论 Cd 是否在参考区间内，已完成的算例都保留判定与参数记录。
+[Three-minute MP4](https://github.com/1690585071qwq-cmyk/VortexForge/releases/download/v1.0.0/VortexForge-demo.mp4) · [Transcript and scene notes](submission/demo-script.md) · [English captions](submission/VortexForge.en.srt) · [Project story](submission/devpost.md)
 
-| 退出码 | 含义 |
-| --- | --- |
-| 0 | 满足对应检查 |
-| 1 | 参数、文件或运行错误 |
-| 2 | 已收敛但超出参考区间或误差门槛。当前 Re=20 主算例预期返回 2 |
-| 3 | 在步数上限内未收敛，不给出稳态 Cd |
+The demo shortens the wait for a separate browser replay that took 89.51 s. The recording shows the actual solver time and the three resulting estimates.
 
-默认直径 20 格、格子平均速度 0.05、半余弦缓启动 4 个检查段。可传入 `--diameter`、`--speed`、`--ramp-blocks`、`--max-steps`。用 `--ramp-blocks 0` 可复现旧版突加入口。算法见[流场模块](src/solver/flow.ts)、[直通道与闭域检查](src/benchmarks/channel.ts)、[收敛和判定](src/benchmarks/re20.ts)。
+## Tools and credits
 
-`npm test` 会重算 T1 和 T6、核验 T2 记录并覆盖短程算例。完整的 T2 复跑由上面的 `bench:re20` 命令执行。自动化测试通过与 Cd 在参考区间内是两个独立结论。
+Node.js and the browser share a D2Q9 lattice Boltzmann solver with [two relaxation times](src/solver/collision.ts) and momentum exchange for forces. The [plotting script](scripts/plot-re100.ts) draws the figure from the archived simulation. Vite builds the site, and Vercel hosts it.
 
-## 第01阶段验收步骤
+OpenAI Codex implemented substantial parts of the solver, analysis and interface, wrote and ran tests, checked numerical results and drafted the documentation and submission.
 
-1. 从首页打开「T0 自检」，查看六项结果。展开「平衡态矩恢复」，核对输入密度、速度、最大绝对偏差与允许偏差。
-2. 在左图选择 2 号方向，确认速度为 (0, 1)、权重为 1/9，4 号方向高亮。选择 0 号时，反向也是 0。
-3. 点击「重新自检」，检查完成时间更新。下载 JSON 后，可与下列命令的输出逐项核对。网页偏差显示三位有效数字，JSON 保留原始计算值。
-
-### 本地复跑
-
-使用 Node.js 22.18+ 或 24 LTS 和 npm。本次测试使用 Node.js 24.23.0。首次运行先执行 `npm ci`。
-
-| 命令 | 用途 |
-| --- | --- |
-| `npm test` | 运行数值、几何和异常输入测试 |
-| `npm run --silent check:t0` | 向标准输出写入六项自检的 JSON，存在失败项时退出码为 1 |
-| `npm run dev` | 启动本地开发服务器 |
-| `npm run build` | TypeScript 严格检查并生成静态目录 `dist/` |
-| `npm run preview` | 在本机预览生产构建 |
-
-Vercel 托管的是本地构建出的 `dist/` 内容。当前 Git 仓库仅保存在本地，未配置远端自动部署。
-
-### T0 方法与限度
-
-- [格子定义](src/solver/lattice.ts)采用 y 轴向上，按静止、东、北、西、南、东北、西北、西南、东南排列。每个格点连续存放九个双精度分布值。
-- [碰撞](src/solver/collision.ts)对相反方向的偶分量和奇分量分别松弛。格子单位下，τ⁺ = ½ + 3ν，τ⁻ = ½ + (3/16)/(τ⁺ − ½)。参见 [Weinmiller 等，式 (2)–(6) 和附录 A](https://doi.org/10.1029/2023WR034770)。
-- [自检](src/solver/self-check.ts)中，权重乘以 36 后按整数检查，方向配对也要求零偏差。其余四项取各自最大绝对偏差，容差设为 32 × Number.EPSILON（约 7.11 × 10⁻¹⁵），只适用于这里量级约为 1 的单格浮点运算。
-- [独立测试](tests/lattice.test.ts)还按逐方向公式对非平衡分布计算碰撞期望值，检查每个分量及相邻格点。单格守恒无法说明长时间的总密度漂移，也无法确定阻力、升力或频率的误差。
-
-### 几何与单位
-
-[DFG 参数](src/solver/dfg.ts)和[预设测试](tests/dfg.test.ts)采用 [Schäfer 与 Turek（1996）第 2.1–2.2 节、图 1](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=3) 的定义。通道为 2.2 m × 0.41 m，圆柱直径为 0.1 m，圆心在 (0.2, 0.2) m。物理运动黏度为 0.001 m²/s。格点中心与上下壁相距半格，入口抛物线按格点中心取样。
-
-下表为参数换算示例，采用直径 20 格、格子平均速度 0.05、网格 440 × 82。要求直径取 10 的正整数倍，以便网格与通道边缘对齐。
-
-| 预设 | 物理入口峰速 (m/s) | 物理平均速度 (m/s) | 每步物理时间 (s) | 格子 ν | τ⁺ | τ⁻ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2D-1，Re = 20 | 0.3 | 0.2 | 0.00125 | 0.05 | 0.65 | 1.75 |
-| 2D-2，Re = 100 | 1.5 | 1 | 0.00025 | 0.01 | 0.53 | 6.75 |
-
-这些数值只描述输入和单位换算。后续基准运行需独立记录实际采用的参数、运行步数和收敛情况。
-
-## 分段验收
-
-每阶段完成时，在 `reports/` 下交付一份独立的 Markdown 验收报告，文件名采用 `VortexForge-第NN阶段-主题-验收报告.md`，阶段编号从 01 起。报告列明交付物、实测结果、复跑步骤、局限和待验收项。每阶段经用户验收通过后再开始下一阶段。
-
-| 阶段 | 验收内容 |
-| --- | --- |
-| [第01阶段 · 验收报告](reports/VortexForge-第01阶段-求解器骨架与T0自检-验收报告.md) | 本地 Git 仓库、TypeScript 工程、D2Q9 / TRT 核心、T0、Vercel 自检页 |
-| [第02阶段 · 验收报告](reports/VortexForge-第02阶段-Re20圆柱绕流与守恒测试-验收报告.md) | 流场推进与边界、泊肃叶流 T1、质量守恒 T6、Re = 20 CLI 复跑与带参数的收敛记录 T2。Cd 单独判定，ΔP 仅报告 |
-| [第03阶段 · 验收报告](reports/VortexForge-第03阶段-Re100预计算与分指标判定-验收报告.md) | 核对 DFG 参考区间，进行 T4 合成信号测试，完成 Re = 100 预计算、来源记录和 T3 分指标判定 |
-| [第04阶段 · 验收报告](reports/VortexForge-第04阶段-交互证据卡与上线核验-验收报告.md) | 同次仿真的长短窗证据卡、判定规则、指标与来源核查、生产部署 |
-| [第05阶段 · 验收报告](reports/VortexForge-第05阶段-现场复算与流体沙盒及压力测试-验收报告.md) | P1 现场复算、沙盒、马赫数对照与 T5 压力测试 |
-| 6 | 真实试用观察、视频与 README、Devpost 材料及提交前检查 |
+The demo uses screen recordings of the running app, edited with FFmpeg and `@napi-rs/canvas`. [Kokoro-82M v1.0 via kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) synthesized the English narration using the `af_heart` voice.

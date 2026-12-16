@@ -1,0 +1,128 @@
+1
+00:00:00,000 --> 00:00:06,000
+Would you cite this number in a lab report?
+It matches a published benchmark.
+
+2
+00:00:06,000 --> 00:00:14,000
+Look closer. The last second contains just two complete cycles.
+VortexForge needs eight, so it withholds judgment.
+
+3
+00:00:14,000 --> 00:00:22,000
+One click extends the window to six seconds.
+Watch the blue band grow under the very same wake.
+
+4
+00:00:22,000 --> 00:00:30,000
+Now we have seventeen cycles. The frequency estimate
+looks identical. But the evidence behind it has changed.
+
+5
+00:00:30,000 --> 00:00:37,000
+Open the rules. First, we skip startup
+and check whether the wake has settled.
+
+6
+00:00:37,000 --> 00:00:45,000
+Next, subtract the average lift. Mark each point
+where the curve crosses zero on its way up.
+
+7
+00:00:45,000 --> 00:00:52,000
+Two consecutive marks enclose one full cycle.
+We discard the fragments at both ends.
+
+8
+00:00:52,000 --> 00:00:58,000
+We also take a second frequency reading
+from a Hann-windowed Fourier spectrum.
+
+9
+00:00:58,000 --> 00:01:04,000
+The two readings must agree within three
+percent. Here, they agree almost exactly.
+
+10
+00:01:04,000 --> 00:01:10,000
+Finally, we check for drift and
+compare the two halves of the sample.
+
+11
+00:01:10,000 --> 00:01:18,000
+Let's check the results against the cylinder benchmark.
+The Strouhal number tells us how fast vortices shed.
+
+12
+00:01:18,000 --> 00:01:24,000
+Every cycle falls inside the published band.
+The frequency estimate holds up.
+
+13
+00:01:24,000 --> 00:01:32,000
+Peak drag is too high. So is peak lift.
+A good frequency match can hide two force errors.
+
+14
+00:01:32,000 --> 00:01:38,000
+We changed one input at a time.
+Adjusting the outlet barely moved either peak.
+
+15
+00:01:38,000 --> 00:01:44,000
+A finer grid brought both closer. Two grids
+still can't tell us the convergence rate.
+
+16
+00:01:44,000 --> 00:01:50,000
+Lower lattice speed also helped.
+Mach number and relaxation time changed together.
+
+17
+00:01:50,000 --> 00:01:57,000
+Want to check the math? Download the raw forces
+and verify the file against its checksum.
+
+18
+00:01:57,000 --> 00:02:05,000
+The source panel identifies the exact solver and
+analysis commits. You can also rerun the solver here.
+
+19
+00:02:05,000 --> 00:02:12,000
+We've cut the wait. All ninety-six thousand steps
+took just under ninety seconds in this browser.
+
+20
+00:02:12,000 --> 00:02:20,000
+And a separate test feeds the analysis a known
+three-hertz signal. It recovers the right frequency.
+
+21
+00:02:20,000 --> 00:02:26,000
+In the sandbox, draw an obstacle
+and watch the wake split around it.
+
+22
+00:02:26,000 --> 00:02:33,000
+Block the channel, and if the flow becomes
+unstable, the default cylinder returns.
+
+23
+00:02:33,000 --> 00:02:40,000
+Our trial asks which sample you'd cite and why.
+We have no participant responses yet.
+
+24
+00:02:40,000 --> 00:02:48,000
+These two-dimensional, low Reynolds number cases are
+for teaching. The force errors remain open questions.
+
+25
+00:02:48,000 --> 00:02:56,000
+Try the short window yourself. Then change just
+one thing. How much evidence would you need?
+
+26
+00:02:56,000 --> 00:03:00,000
+Explore the data and code on GitHub.

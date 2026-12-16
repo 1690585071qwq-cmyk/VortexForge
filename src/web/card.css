@@ -167,6 +167,9 @@ td { border-bottom: 1px solid #e9eef6 }
 #parameters span { padding: 0 clamp(9px, 1vw, 16px); border-left: 1px solid #d6e0ec; line-height: 1.2 }
 .record button { margin-left: auto; white-space: nowrap; gap: 4px }
 .fineprint { font-size: 12px; line-height: 1.8; color: var(--muted); padding: 15px 3px 25px }
+.resources { display: flex; gap: 18px; white-space: nowrap }
+.resources a { color: var(--blue); background: transparent; padding: 5px 0 }
+.resources a:hover { text-decoration: underline }
 
 body:has(dialog[open]) { overflow: hidden }
 dialog { border: none; padding: 0; color: var(--ink); border-radius: 17px; max-height: 86dvh; box-shadow: 0 30px 100px #10203a33; width: min(600px, 94vw) }

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch VortexForge compare two sampling windows from the same cylinder wake and check frequency, drag and lift against a benchmark.">
+  <title>Can You Trust a Simulation? — VortexForge demo</title>
+  <link rel="icon" type="image/svg+xml" href="/mark.svg">
+  <style>
+    :root {
+      --ink: #142338;
+      --body: #3e5068;
+      --line: #dde5ef;
+      --blue: #2258e7;
+      color: var(--ink);
+      background: #f4f7fb;
+      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, p, ol { margin: 0 }
+    a { display: inline-flex; align-items: center; gap: 7px; color: var(--blue); font-weight: 600; text-decoration: none }
+    a:hover { color: #103cbc; text-decoration: underline; text-underline-offset: 3px }
+    :focus-visible { outline: 3px solid #5288ff; outline-offset: 3px }
+    .wrap { width: min(1220px, 92%); margin: auto }
+    header { background: white; border-bottom: 1px solid var(--line) }
+    header .wrap, .heading, footer, .links { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px }
+    header .wrap { min-height: 68px; padding-block: 10px }
+    .brand { gap: 9px; color: #101e36; font: 750 23px/1 "Segoe UI", Arial, sans-serif; letter-spacing: -.8px }
+    .brand:hover, .open:hover { text-decoration: none }
+    .links { gap: 24px; font-size: 14px }
+    header nav a { color: var(--body); min-height: 40px }
+    .open { padding: 0 15px; border-radius: 9px; background: var(--blue); color: white }
+    .open:hover { color: white; background: #1747c8 }
+    .heading { margin: clamp(20px, 3vw, 36px) 0 19px }
+    h1 { font-size: clamp(25px, 3vw, 35px); letter-spacing: -.035em; line-height: 1.2; text-wrap: balance }
+    .heading p { color: #526681; font-size: 14px; font-weight: 550 }
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      grid-template-areas: "player chapters" "details details";
+      background: white;
+      border: 1px solid #d9e2ee;
+      border-radius: 18px;
+      box-shadow: 0 12px 34px #23385808;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    .player { grid-area: player; display: grid; align-items: center; background: #0c1829 }
+    video { width: 100%; aspect-ratio: 16/9; display: block; min-width: 0 }
+    video:focus-visible { outline-offset: -4px }
+    #notice, noscript p { background: #fff5df; color: #71440d; padding: 12px 18px; font-size: 14px }
+    .chapters { grid-area: chapters; display: flex; flex-direction: column; padding: 18px 14px }
+    h2 { margin: 0 12px 10px; font-size: 18px; letter-spacing: -.02em }
+    ol { padding: 0; list-style: none; display: grid; flex: 1; grid-template-rows: repeat(6, 1fr) }
+    li { display: flex; align-items: center }
+    li a { width: 100%; min-height: 46px; padding: 10px 12px; gap: 16px; border-radius: 9px; color: var(--body); font-size: 14px }
+    time { font-weight: 500; color: #536985; font-size: 13px }
+    li a:hover { background: #f4f7fb; text-decoration: none }
+    li a[aria-current] { color: #1445c5; background: #edf3ff; box-shadow: inset 3px 0 var(--blue) }
+    li a[aria-current] time { color: inherit; font-weight: 650 }
+    footer { grid-area: details; padding: 14px 22px; border-top: 1px solid var(--line); color: #53647b; font-size: 13px }
+    footer a { min-height: 36px }
+    svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    @media (max-width: 1000px) {
+      article { grid-template-columns: minmax(0, 1fr); grid-template-areas: "player" "details" "chapters" }
+      .chapters { border-top: 1px solid var(--line) }
+      ol { grid-template-columns: 1fr 1fr; grid-template-rows: auto; column-gap: 14px }
+      footer { gap: 4px }
+    }
+    @media (max-width: 600px) {
+      header .wrap { min-height: 58px }
+      .brand { gap: 6px; font-size: 19px }
+      .brand img { width: 29px; height: 29px }
+      .links { gap: 14px; font-size: 13px }
+      .open { padding: 0 10px }
+      .heading { gap: 6px; margin-bottom: 14px }
+      article { border-radius: 13px }
+      footer { padding: 11px 14px }
+      footer .links { width: 100% }
+      .chapters { padding: 12px 8px }
+      ol { grid-template-columns: 1fr }
+      h2 { margin: 0 8px 6px; font-size: 17px }
+    }
+    @media (max-width: 420px) {
+      header .links { gap: 10px }
+      header svg { display: none }
+      .brand { font-size: 17px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/mark.svg" width="36" height="36" alt="">VortexForge</a>
+      <nav class="links" aria-label="Project">
+        <a href="https://github.com/1690585071qwq-cmyk/VortexForge" aria-label="Source code on GitHub">
+          GitHub
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+        </a>
+        <a href="/" class="open" aria-label="Open app on the evidence card">
+          Open app
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>Can You Trust a Simulation?</h1>
+      <p>3-minute demo · DFG 2D-2 · Re = 100</p>
+    </div>
+    <article aria-label="VortexForge demo">
+      <div class="player">
+        <video controls playsinline preload="metadata" src="/VortexForge-demo.mp4" poster="/demo-cover.jpg" aria-label="VortexForge video demonstration">
+          Your browser cannot play this video. Download the MP4 or read the transcript below.
+        </video>
+        <p id="notice" role="status" hidden></p>
+        <noscript><p>Chapter links open the MP4 directly. If playback fails, use the download or transcript below.</p></noscript>
+      </div>
+      <footer>
+        <p>Synthetic English narration · Burned-in English captions</p>
+        <div class="links">
+          <a href="https://github.com/1690585071qwq-cmyk/VortexForge/blob/main/submission/demo-script.md" aria-label="Read the English transcript">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></svg>
+            Transcript
+          </a>
+          <a href="https://github.com/1690585071qwq-cmyk/VortexForge/releases/download/v1.0.0/VortexForge-demo.mp4" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+            Download MP4
+          </a>
+        </div>
+      </footer>
+      <nav class="chapters" aria-labelledby="chapter-title">
+        <h2 id="chapter-title">Chapters</h2>
+        <ol>
+          <li><a href="/VortexForge-demo.mp4#t=0"><time datetime="PT0S">0:00</time>Two sampling windows</a></li>
+          <li><a href="/VortexForge-demo.mp4#t=30"><time datetime="PT30S">0:30</time>How we check frequency</a></li>
+          <li><a href="/VortexForge-demo.mp4#t=70"><time datetime="PT1M10S">1:10</time>Three benchmark results</a></li>
+          <li><a href="/VortexForge-demo.mp4#t=110"><time datetime="PT1M50S">1:50</time>Reproducing the run</a></li>
+          <li><a href="/VortexForge-demo.mp4#t=140"><time datetime="PT2M20S">2:20</time>Sandbox and user trial</a></li>
+          <li><a href="/VortexForge-demo.mp4#t=160"><time datetime="PT2M40S">2:40</time>Limits and next steps</a></li>
+        </ol>
+      </nav>
+    </article>
+  </main>
+  <script>
+    const video = document.querySelector('video')
+    const notice = document.getElementById('notice')
+    const chapters = Array.from(document.querySelectorAll('.chapters a'))
+    const start = link => Number(link.hash.slice(3))
+    let pendingTime = null
+    function showNotice(message) {
+      notice.textContent = message
+      notice.hidden = false
+    }
+    function unavailable() {
+      showNotice('The video couldn’t load. You can download the MP4 or read the transcript below.')
+    }
+    function markChapter() {
+      const active = chapters.filter(link => start(link) <= video.currentTime).pop()
+      for (const link of chapters) {
+        if (link === active) link.setAttribute('aria-current', 'time')
+        else link.removeAttribute('aria-current')
+      }
+    }
+    video.addEventListener('error', unavailable)
+    video.addEventListener('playing', () => { notice.hidden = true })
+    video.addEventListener('loadedmetadata', () => {
+      if (pendingTime !== null) video.currentTime = pendingTime
+      pendingTime = null
+    })
+    video.addEventListener('timeupdate', markChapter)
+    if (video.error) unavailable()
+    markChapter()
+    for (const link of chapters) {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        video.scrollIntoView({ block: 'nearest' })
+        if (video.error) return unavailable()
+        if (video.readyState === 0) pendingTime = start(link)
+        else video.currentTime = start(link)
+        video.play().catch(() => {
+          if (!video.error) showNotice('Press play in the video player to start this chapter.')
+        })
+      })
+    }
+  </script>
+</body>
+</html>
