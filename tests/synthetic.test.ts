@@ -154,9 +154,27 @@ test('T4 | cycle maxima straddling the Cd upper boundary are inconclusive', () =
   near(metrics.cdMax.value, 3.242)
   assert.ok(metrics.cdMax.split && metrics.cdMax.split.relative < 0.005)
   assert.equal(metrics.cdMax.verdict, 'insufficient-evidence')
-  assert.ok(metrics.cdMax.reasons.length > 0)
+  assert.deepEqual(metrics.cdMax.reasons, ['逐周期范围 [3.238, 3.242] 跨越参考上界 3.24。'])
   assert.equal(metrics.st.verdict, 'within-reference')
   assert.equal(metrics.clMax.verdict, 'within-reference')
+})
+
+test('T4 | cycle ranges identify both boundaries and retain precision near a crossing', () => {
+  const drag = (min: number, max: number) => {
+    const input = synthetic()
+    input.cd.fill(min, start)
+    input.cd.fill(max, 13 * rate, 14 * rate)
+    const { cdMax } = analyzeWindow(input, start, end).metrics
+    assert.deepEqual(cdMax.cycleRange, { min, max })
+    return cdMax
+  }
+  const both = drag(3.2187654321, 3.24123456789)
+  assert.equal(both.verdict, 'insufficient-evidence')
+  assert.ok(both.reasons.includes('逐周期范围 [3.21877, 3.24123] 跨越参考下界 3.22、上界 3.24。'))
+  const nearLow = drag(3.21999998, 3.22)
+  assert.equal(nearLow.verdict, 'insufficient-evidence')
+  assert.deepEqual(nearLow.reasons, ['逐周期范围 [3.21999998, 3.22] 跨越参考下界 3.22。'])
+  assert.ok(!drag(3.22, 3.24).reasons.some(reason => reason.includes('跨越')))
 })
 
 test('T4 | Cd subwindows can disagree by more than 0.5% even when all maxima are in range', () => {

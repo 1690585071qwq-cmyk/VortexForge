@@ -123,6 +123,16 @@ function estimate(name: Metric, cycles: Cycle[], s: Signal) {
   return cycles.reduce((max, c) => Math.max(max, c[name]), -Infinity)
 }
 
+// Keep the displayed endpoint on the same side of each boundary as the unrounded value.
+function formatEndpoint(value: number, low: number, high: number) {
+  for (let digits = 6; digits < 17; digits++) {
+    const rounded = Number(value.toPrecision(digits))
+    if (Math.sign(rounded - low) === Math.sign(value - low)
+      && Math.sign(rounded - high) === Math.sign(value - high)) return String(rounded)
+  }
+  return String(value)
+}
+
 function assess(name: Metric, cycles: Cycle[], s: Signal, common: string[], changes: ReturnType<typeof drift>) {
   const [low, high] = rules.reference[name]
   const reasons = [...common]
@@ -145,8 +155,12 @@ function assess(name: Metric, cycles: Cycle[], s: Signal, common: string[], chan
     const values = cycles.map(c => c[name])
     const min = Math.min(...values), max = Math.max(...values)
     cycleRange = { min, max }
-    if ((min < low && max >= low) || (min <= high && max > high)) {
-      reasons.push(`逐周期范围 [${min}, ${max}] 跨越参考边界 ${min < low ? low : high}。`)
+    const crossed = []
+    if (min < low && max >= low) crossed.push(`下界 ${low}`)
+    if (min <= high && max > high) crossed.push(`上界 ${high}`)
+    if (crossed.length) {
+      const bounds = [min, max].map(v => formatEndpoint(v, low, high))
+      reasons.push(`逐周期范围 [${bounds.join(', ')}] 跨越参考${crossed.join('、')}。`)
     }
   }
   let verdict: Verdict = 'insufficient-evidence'

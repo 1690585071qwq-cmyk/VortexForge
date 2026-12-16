@@ -11,7 +11,7 @@
 * { box-sizing: border-box }
 body, h1, h2, h3, p, dl, dd { margin: 0 }
 button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent }
-button {
+button, .home {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -31,7 +31,7 @@ button {
 button:hover { background: #f9fbff; border-color: #a4b6d1 }
 button:disabled { opacity: .6; cursor: progress }
 button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid #55aaff; outline-offset: 2px }
-button svg, summary svg, aside svg, .runtime svg, .axes {
+.home svg, button svg, summary svg, aside svg, .runtime svg, .axes {
   width: 17px;
   height: 17px;
   flex: none;
@@ -51,7 +51,8 @@ nav, .brand, .intro, .actions, .panel-heading, summary, .columns, .runtime, .leg
 nav { height: 75px }
 .brand { font: 750 23px/1 "Segoe UI", Arial, sans-serif; letter-spacing: -.9px; gap: 9px; color: #111c32 }
 .tagline { margin-left: 19px; padding: 3px 0 3px 19px; border-left: 1px solid #d7dfeb; font-size: 14px; color: var(--muted) }
-#about { margin-left: auto; margin-right: -6px }
+.home { margin-left: auto; text-decoration: none }
+#about { margin-left: 12px; margin-right: -6px }
 .intro { align-items: flex-end; justify-content: space-between; margin: clamp(32px, 6vh, 68px) 0 29px; gap: 20px }
 .eyebrow { font: bold 12px/1 var(--mono); letter-spacing: 1.6px; color: var(--blue) }
 .eyebrow::before { content: ''; display: inline-block; width: 22px; height: 2px; background: currentColor; vertical-align: middle; margin-right: 10px }
@@ -184,6 +185,12 @@ code { color: #223352; font-family: var(--mono); background: #eff4fc; padding: 3
   dd { font-size: 16px }
   .detail { padding-inline: 5px }
   aside { font-size: 13px; margin-top: 18px }
+}
+@media (max-width: 440px) {
+  nav .plain { gap: 5px; padding-inline: 5px; font-size: 13px }
+  #about { margin-left: 2px }
+  #about svg { display: none }
+  .brand { font-size: 17px; gap: 4px }
 }
 @media (max-width: 400px) {
   .panels { --pad: 13px }

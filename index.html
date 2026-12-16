@@ -3,96 +3,92 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="在浏览器中检查 D2Q9 格子权重、方向配对和 TRT 碰撞守恒，逐项核对数值偏差与容差。">
-    <link rel="icon" href="/mark.svg" type="image/svg+xml">
+    <meta name="description" content="同一次圆柱绕流仿真，采样多久才足以判断？切换采样窗，逐项核对涡脱落频率、阻力和升力。">
     <title>VortexForge — Can You Trust a Simulation?</title>
-    <script type="module" src="/src/main.ts"></script>
+    <link rel="icon" type="image/svg+xml" href="/mark.svg">
+    <link rel="stylesheet" href="/src/web/card.css">
+    <script type="module" src="/src/web/card.ts"></script>
   </head>
   <body>
-    <header>
-      <nav class="wrap" aria-label="站点导航">
-        <div class="brand"><img alt="" src="/mark.svg" width="36" height="36">VortexForge</div>
+    <header class="bar">
+      <div class="wrap">
+        <a class="brand" href="/"><img src="/mark.svg" alt="" width="36" height="36">VortexForge</a>
         <span class="tagline" lang="en">Can You Trust a Simulation?</span>
-        <button id="about" class="plain" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2.5-10-1v14c4-1.5 8-1 10 1 2-2 6-2.5 10-1V5c-4-1.5-8-1-10 1v14"/></svg>
-          方法说明
-        </button>
-      </nav>
+        <nav aria-label="实验工具">
+          <a href="/self-check.html"><i data-icon="cube"></i>T0 自检</a>
+          <button data-open="rules"><i data-icon="book"></i>判定规则</button>
+          <button data-open="source"><i data-icon="database"></i>数据来源</button>
+        </nav>
+      </div>
     </header>
     <main class="wrap">
-      <div class="intro">
-        <div>
-          <div class="eyebrow" lang="en">T0 &nbsp;/&nbsp; SOLVER CHECK</div>
-          <h1>求解器自检</h1>
-          <p>检查 D2Q9 的九个速度方向，以及 TRT 碰撞前后的质量与动量。</p>
+      <div class="heading">
+        <div class="case">
+          <h1>圆柱绕流证据卡</h1>
+          <span class="case-id">DFG 2D-2 <span>·</span> Re = 100</span>
         </div>
-        <div class="actions">
-          <button id="download" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-            下载 JSON
-          </button>
-          <button id="run" class="primary">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 10A8.7 8.7 0 0 0 5 6.9L3 9m0-6v6h6M3.5 14A8.7 8.7 0 0 0 19 17.1l2-2.1m0 6v-6h-6"/></svg>
-            重新自检
-          </button>
+        <div class="switch" role="group" aria-label="选择采样窗">
+          <button data-window="short" aria-pressed="true" disabled><i data-icon="short"></i>短采样窗 <small></small></button>
+          <button data-window="long" aria-pressed="false" disabled><i data-icon="long"></i>稳定段长采样窗 <small></small></button>
         </div>
       </div>
-      <div class="panels">
-        <section class="lattice">
-          <div class="panel-heading">
-            <h2>D2Q9 速度集</h2>
-            <span class="legend"><span>选中</span><span>反向</span></span>
-          </div>
-          <div class="drawing">
-            <div id="grid" role="group" aria-label="选择速度方向"></div>
-            <svg class="axes" viewBox="0 0 75 70" aria-hidden="true">
-              <path d="M15 24v32h33m-37-28 4-5 4 5m25 24 5 4-5 4"/>
-              <text x="56" y="60">x</text><text x="11" y="14">y</text>
-            </svg>
-          </div>
-          <p class="hint">点击格点，查看方向与配对</p>
-          <dl id="readout" aria-live="polite">
-            <div><dt>方向 i</dt><dd id="index"></dd></div>
-            <div><dt>速度 cᵢ</dt><dd id="velocity"></dd></div>
-            <div><dt>权重 wᵢ</dt><dd id="weight"></dd></div>
-            <div><dt>反向 opp</dt><dd id="opposite"></dd></div>
-          </dl>
-        </section>
-        <section class="report">
-          <div class="panel-heading">
-            <h2>自检结果</h2>
-            <span id="status" role="status">等待运行</span>
-          </div>
-          <div class="columns"><span>检查项</span><span>最大绝对偏差</span></div>
-          <div id="results"></div>
-          <div class="runtime">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-            浏览器本地计算
-            <span id="updated"></span>
-          </div>
-        </section>
+      <div id="status" role="status">
+        <span class="loader"></span>正在核对预计算记录…
+        <noscript>请启用 JavaScript 以查看实测数据。</noscript>
       </div>
-      <aside>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
-        <p><strong>检验范围</strong>本页只检查单个格点。DFG 圆柱绕流基准尚未运行，流场精度仍待检验。</p>
-      </aside>
-      <noscript>请启用 JavaScript 以在本机运行自检。</noscript>
-    </main>
-    <dialog aria-labelledby="methods">
-      <div class="panel-heading">
-        <h2 id="methods">方法说明</h2>
-        <form method="dialog"><button class="plain" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form>
-      </div>
-      <article>
-        <h3>一个格点上的九个方向</h3>
-        <p>D2Q9 在二维空间中使用九个速度向量。0 号静止，权重为 4/9。四个轴向各占 1/9，四个对角方向各占 1/36。选中一个方向即可查看与它相反的方向。</p>
-        <h3>碰撞时哪些量应保持不变？</h3>
-        <p>TRT 将一对相反方向的分布拆成偶分量和奇分量，分别按 1/τ⁺ 和 1/τ⁻ 松弛。这里取 Λ = (τ⁺ − ½)(τ⁻ − ½) = 3/16。无外力时，碰撞应保持质量和两个方向的动量。</p>
-        <h3>如何读偏差？</h3>
-        <p>展开任一行查看计算方法。每项取实测量与预期值之差的绝对值，再取其中最大值。整数关系要求完全相等。量级约为 1 的浮点运算允许 32 倍机器精度，约 7.11 × 10⁻¹⁵。</p>
-        <p>可下载本次 JSON，和命令行 <code>npm run --silent check:t0</code> 的结果逐项对照。</p>
-        <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1029/2023WR034770">查阅 TRT 公式及 D2Q9 权重 ↗</a>
+      <article class="card" aria-label="同一份预计算数据的采样分析" hidden>
+        <section class="field">
+          <div class="row">
+            <h2><i data-icon="waves"></i>涡量场 <small>预计算</small><span id="time"></span></h2>
+            <div class="scale"><span>ω*</span> −4 <i class="gradient"></i> +4</div>
+            <button class="icon-button" data-open="field" aria-label="放大涡量场" title="放大涡量场"><i data-icon="expand"></i></button>
+          </div>
+          <div class="plot map"><canvas id="vorticity" role="img" aria-label="同一次仿真的末帧无量纲涡量场，蓝色为负，红色为正，深色为圆柱"></canvas></div>
+        </section>
+        <section class="signals" aria-label="频率测量">
+          <div class="history">
+            <div class="row">
+              <h2><i data-icon="pulse"></i>升力系数 <em>C<sub>L</sub></em></h2>
+              <div class="legend"><span id="warmup">启动排除</span><span>窗前核验</span><span>当前采样</span></div>
+            </div>
+            <div class="plot"><canvas id="trace" role="img"></canvas></div>
+            <div class="time-note"><span id="window-range"></span><span>仿真时间 (s)</span></div>
+          </div>
+          <div class="small-charts">
+            <section>
+              <div class="row"><h2><i data-icon="dots"></i>逐周期 <em>St</em></h2><span id="count"></span></div>
+              <div class="plot"><canvas id="points" role="img"></canvas></div>
+              <p id="range"></p>
+            </section>
+            <section>
+              <div class="row"><h2><i data-icon="spectrum"></i>FFT 频谱</h2><span>Hann 窗</span></div>
+              <div class="plot"><canvas id="spectrum" role="img"></canvas></div>
+              <p id="frequency"></p>
+            </section>
+          </div>
+        </section>
+        <aside aria-labelledby="assessment">
+          <div class="row">
+            <h2 id="assessment"><i data-icon="checklist"></i>指标判定</h2>
+            <a id="reference" target="_blank" rel="noopener">DFG 表 4<i data-icon="external"></i></a>
+          </div>
+          <div id="results" aria-live="polite" aria-atomic="true"></div>
+          <div id="diagnostics"></div>
+        </aside>
+        <footer class="record">
+          <span class="badge"><i data-icon="cube"></i>算例参数</span>
+          <div id="parameters"></div>
+          <button data-open="source">核查来源<i data-icon="arrow"></i></button>
+        </footer>
       </article>
+      <footer class="fineprint"><span>二维低雷诺数不可压缩流动 · 教学演示</span><span>采用公开工程判据，逐周期范围不代表置信区间。</span></footer>
+    </main>
+    <dialog aria-labelledby="dialog-title">
+      <div class="row">
+        <h2 id="dialog-title"></h2>
+        <button class="icon-button" aria-label="关闭" autofocus><i data-icon="close"></i></button>
+      </div>
+      <div id="panel"></div>
     </dialog>
   </body>
 </html>
