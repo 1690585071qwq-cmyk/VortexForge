@@ -7,6 +7,8 @@ coverage/
 *.local
 *.local.json
 reports/*-验收意见.md
+# Local review contains the unlisted video and account-specific draft URLs.
+reports/VortexForge-第07阶段-YouTube与Devpost草稿-验收报告.md
 *.log
 *.tsbuildinfo
 .DS_Store

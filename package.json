@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "check:t0": "node scripts/check-t0.ts",
+    "check:release": "node scripts/check-release.ts",
     "stress:sandbox": "node scripts/stress-sandbox.ts",
     "bench:channel": "node scripts/benchmark.ts channel",
     "bench:re20": "node scripts/benchmark.ts re20",

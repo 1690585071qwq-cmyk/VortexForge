@@ -12,6 +12,8 @@ The final second of flow past a cylinder contains **2 complete cycles**. The evi
 
 The rules panel (判定规则) explains checks for startup effects, drift and disagreement between window halves. If cycle values straddle a benchmark boundary, the card withholds judgment on that metric.
 
+In a classroom, a teacher can pause before the switch and ask students what evidence they would need to defend a result. The goal is to help students explain why a plausible number might still need more data.
+
 ## How we built it
 
 Node.js and a Web Worker share a TypeScript lattice Boltzmann solver (D2Q9 with two relaxation times). It measures forces by momentum exchange. We time successive upward crossings of the mean lift and require the resulting frequency to agree with the Hann-windowed FFT peak within 3%. The analyzer recovered 3 Hz from a synthetic signal with a startup transient.
@@ -44,11 +46,11 @@ The benchmarks cover two-dimensional flow at low Reynolds numbers. Two grids can
 
 ## User observations
 
-The [anonymous trial](https://vortexforge-teal.vercel.app/trial.html) shows two other windows and asks, “Which set would you cite, and what evidence is still missing?” No participant observations have been recorded (n = 0).
+The [anonymous trial](https://vortexforge-teal.vercel.app/trial.html) shows two other windows and asks, “Which set would you cite, and what evidence is still missing?” We had no participant responses when the demo was recorded (n = 0). No responses have been collected since.
 
 ## Disclosures & Credits
 
-OpenAI Codex implemented substantial parts of the solver, analysis and interface, wrote and ran tests, checked numerical results and drafted the documentation and this submission. Vite builds the site, and Vercel hosts it.
+OpenAI Codex implemented substantial parts of the solver, analysis and interface, wrote and ran tests, checked numerical results and drafted the documentation and this submission. Vite builds the site, and Vercel hosts it. All simulation data comes from the project's own solver. The calculations use no external APIs.
 
 The demo uses screen recordings of the running app, edited with FFmpeg and `@napi-rs/canvas`. [Kokoro-82M v1.0 via kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) synthesized the English narration using the `af_heart` voice.
 

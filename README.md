@@ -89,13 +89,17 @@ In the browser, **现场复算** → **开始完整复算** runs the same [TypeS
 
 See the [Chinese reproduction guide](docs/reproduction.zh-CN.md) for the comparison commands, numerical methods and [experiment reports](docs/reproduction.zh-CN.md#分段验收).
 
+## Verify the release
+
+After `npm run build`, run `npm run check:release` with network access. The [release check](scripts/check-release.ts) compares the production files with your local build, tests MP4 seeking, and checks public access to the GitHub repository and the v1.0.0 release video. A different build can legitimately produce different hashes. The check does not deploy any files.
+
 ## User observations
 
-The [optional anonymous trial](https://vortexforge-teal.vercel.app/trial.html) shows two other windows from the same run and asks which result you would cite and what evidence you still need. Responses stay on your device. No participant observations have been recorded (n = 0). The [facilitator sheet](submission/trial-record.zh-CN.md) includes a blank form. Run `node scripts/trial.ts` to regenerate the offline page from the archived data.
+The [optional anonymous trial](https://vortexforge-teal.vercel.app/trial.html) shows two other windows from the same run and asks which result you would cite and what evidence you still need. Responses stay on your device. The participant count was zero at recording and remains zero (n = 0). The [facilitator sheet](submission/trial-record.zh-CN.md) includes a blank form. Run `node scripts/trial.ts` to regenerate the offline page from the archived data.
 
 ## Demo materials
 
-[Three-minute MP4](https://github.com/1690585071qwq-cmyk/VortexForge/releases/download/v1.0.0/VortexForge-demo.mp4) · [Transcript and scene notes](submission/demo-script.md) · [English captions](submission/VortexForge.en.srt) · [Project story](submission/devpost.md)
+[One-page English guide](output/pdf/VortexForge-Quick-Guide.pdf) · [Three-minute MP4](https://github.com/1690585071qwq-cmyk/VortexForge/releases/download/v1.0.0/VortexForge-demo.mp4) · [Transcript and scene notes](submission/demo-script.md) · [English captions](submission/VortexForge.en.srt) · [Project story](submission/devpost.md)
 
 The demo shortens the wait for a separate browser replay that took 89.51 s. The recording shows the actual solver time and the three resulting estimates.
 
