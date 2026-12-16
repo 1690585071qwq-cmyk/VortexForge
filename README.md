@@ -1,8 +1,15 @@
 # VortexForge — Can You Trust a Simulation?
 
-[第03阶段验收报告](reports/VortexForge-第03阶段-Re100预计算与分指标判定-验收报告.md) · [原始力序列与涡量场](records/re100-d20-zero.json) · [T3 判定与频谱](records/t3-d20-zero.json) · [第01阶段 T0 自检页](https://vortexforge-teal.vercel.app/)
+[打开交互证据卡](https://vortexforge-teal.vercel.app/) · [第04阶段验收报告](reports/VortexForge-第04阶段-交互证据卡与上线核验-验收报告.md) · [原始力序列与涡量场](records/re100-d20-zero.json) · [T3 判定与频谱](records/t3-d20-zero.json) · [T0 自检页](https://vortexforge-teal.vercel.app/self-check.html)
 
-**第03阶段待验收。** 同一次 Re=100 仿真的末尾 1 秒只有 2 个完整周期，三项均证据不足。末尾 6 秒有 17 个完整周期。按 [Schäfer 与 Turek 表 4](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=13) 分别判断，St = 0.29912 在参考范围内，Cd_max = 3.42655 和 Cl_max = 1.10679 均高于上限。当前线上页面仍展示 T0，交互证据卡在第04阶段实现。
+**第04阶段已上线，待验收。** 在同一次 Re=100 仿真中，短窗与长窗的 St 保留五位小数都是 0.29912。末尾 1 秒只有 2 个完整周期，低于最低要求 8 个，三项均证据不足。切换到「稳定段长采样窗」，末尾 6 秒有 17 个完整周期。按 [Schäfer 与 Turek 表 4](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=13) 分别判断，St 在参考范围内，Cd_max = 3.42655 和 Cl_max = 1.10679 均高于上限。
+
+## 复核交互证据卡
+
+- 两个采样窗共享 24 s 的末帧。指向或轻触图表读取格点、时序样本、逐周期 St 或频谱幅值。「查看判定明细」列出实际使用的完整周期及各项检查。
+- [构建检查](scripts/web-data.ts)对照三份原始文件、T3 记录和分析结果。浏览器单独加载主算例，校验 SHA-256 后调用[共用分析器](src/analysis/re100.ts)。「数据来源」可以下载原始 JSON。网页展示的求解时间来自 Node 预计算。
+- 本地首次执行 `npm ci`，再运行 `npm test`、`npm run build` 和 `npm run preview`。使用终端给出的 localhost 地址，或通过 HTTPS 访问，以便使用浏览器的 SHA-256 校验。
+- 逐周期范围描述观测波动，FFT 格距描述频率采样。判定门槛为教学用工程约定，不能据此给出统计置信区间。
 
 ![同一主算例的末帧涡量和升力系数，蓝色为长窗，橙色为短窗](records/re100-d20-zero.svg)
 
@@ -45,7 +52,7 @@ npm run bench:re20 -- --out re20.local.json
 
 ## 第01阶段验收步骤
 
-1. 打开网页，查看六项结果。展开「平衡态矩恢复」，核对输入密度、速度、最大绝对偏差与允许偏差。
+1. 从首页打开「T0 自检」，查看六项结果。展开「平衡态矩恢复」，核对输入密度、速度、最大绝对偏差与允许偏差。
 2. 在左图选择 2 号方向，确认速度为 (0, 1)、权重为 1/9，4 号方向高亮。选择 0 号时，反向也是 0。
 3. 点击「重新自检」，检查完成时间更新。下载 JSON 后，可与下列命令的输出逐项核对。网页偏差显示三位有效数字，JSON 保留原始计算值。
 
@@ -92,6 +99,6 @@ Vercel 托管的是本地构建出的 `dist/` 内容。当前 Git 仓库仅保�
 | [第01阶段 · 验收报告](reports/VortexForge-第01阶段-求解器骨架与T0自检-验收报告.md) | 本地 Git 仓库、TypeScript 工程、D2Q9 / TRT 核心、T0、Vercel 自检页 |
 | [第02阶段 · 验收报告](reports/VortexForge-第02阶段-Re20圆柱绕流与守恒测试-验收报告.md) | 流场推进与边界、泊肃叶流 T1、质量守恒 T6、Re = 20 CLI 复跑与带参数的收敛记录 T2。Cd 单独判定，ΔP 仅报告 |
 | [第03阶段 · 验收报告](reports/VortexForge-第03阶段-Re100预计算与分指标判定-验收报告.md) | 核对 DFG 参考区间，进行 T4 合成信号测试，完成 Re = 100 预计算、来源记录和 T3 分指标判定 |
-| 4 | 同次仿真的长短窗证据卡、判定规则、指标与来源核查、部署 |
+| [第04阶段 · 验收报告](reports/VortexForge-第04阶段-交互证据卡与上线核验-验收报告.md) | 同次仿真的长短窗证据卡、判定规则、指标与来源核查、生产部署 |
 | 5 | P1 现场复算、沙盒、马赫数对照与 T5 压力测试。P2 视时间另行安排 |
 | 6 | 真实试用观察、视频与 README、Devpost 材料及提交前检查 |
