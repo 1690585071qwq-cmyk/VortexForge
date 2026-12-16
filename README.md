@@ -1,13 +1,31 @@
 # VortexForge — Can You Trust a Simulation?
 
-[打开交互证据卡](https://vortexforge-teal.vercel.app/) · [第04阶段验收报告](reports/VortexForge-第04阶段-交互证据卡与上线核验-验收报告.md) · [原始力序列与涡量场](records/re100-d20-zero.json) · [T3 判定与频谱](records/t3-d20-zero.json) · [T0 自检页](https://vortexforge-teal.vercel.app/self-check.html)
+[打开交互证据卡](https://vortexforge-teal.vercel.app/) · [流体沙盒](https://vortexforge-teal.vercel.app/sandbox.html) · [第05阶段验收报告](reports/VortexForge-第05阶段-现场复算与流体沙盒及压力测试-验收报告.md) · [原始力序列与涡量场](records/re100-d20-zero.json) · [T3 判定与频谱](records/t3-d20-zero.json) · [T0 自检页](https://vortexforge-teal.vercel.app/self-check.html)
 
-**第04阶段已上线，待验收。** 在同一次 Re=100 仿真中，短窗与长窗的 St 保留五位小数都是 0.29912。末尾 1 秒只有 2 个完整周期，低于最低要求 8 个，三项均证据不足。切换到「稳定段长采样窗」，末尾 6 秒有 17 个完整周期。按 [Schäfer 与 Turek 表 4](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=13) 分别判断，St 在参考范围内，Cd_max = 3.42655 和 Cl_max = 1.10679 均高于上限。
+**第05阶段已上线，待验收。** 在同一次 Re=100 仿真中，短窗与长窗的 St 保留五位小数都是 0.29912。末尾 1 秒只有 2 个完整周期，低于最低要求 8 个，三项均证据不足。切换到「稳定段长采样窗」，末尾 6 秒有 17 个完整周期。按 [Schäfer 与 Turek 表 4](https://www.mathematik.tu-dortmund.de/lsiii/cms/papers/SchaeferTurek1996.pdf#page=13) 分别判断，St 在参考范围内，Cd_max = 3.42655 和 Cl_max = 1.10679 均高于上限。
+
+## 第05阶段复核
+
+1. **现场复算**　首页点击「现场复算」再点击「开始完整复算」。[浏览器 Worker](src/replay.worker.ts) 从静止推进 96,000 步。可取消、重启或继续查看原有证据。完成后可切换来源，从「数据来源」下载本次 JSON。浏览器实测时间覆盖初始化到末帧涡量计算，设备及负载会影响耗时。[本机样本](records/re100-browser-d20-zero.json) 耗时 90.947 s。
+2. **马赫数对照**　在相同 Re、网格和物理采样时刻下，对比格子平均速度 [0.025](records/t3-d20-zero-u025.json)、[0.050](records/t3-d20-zero.json) 和 [0.100](records/t3-d20-zero-u10.json)。三组均未发散，力系数峰值仍全部超界。速度变化同时影响 Ma、τ⁺、时间步长和启动时长，不能据此分配各项误差。
+3. **流体沙盒**　拖动画笔或橡皮擦，也可聚焦画布后用方向键移动、按空格绘制。雷诺数范围为 20–500，参考直径固定为 12 格。编辑会重建边界，保留未变流体格点的速度，密度重新初始化为 1。失稳时恢复默认圆柱和 Re = 150。仅用于定性观察。
+4. **T5 压力测试**　[脚本](scripts/stress-sandbox.ts)在 Node Worker 中调用与网页相同的[沙盒核心](src/sandbox.ts)，随机操作 600 秒，定期注入非有限值和高流速失稳条件，检查回退后能否继续推进。[查看实测日志](records/t5-sandbox.json)。缩短时长只用于快速自测。
+
+首次运行先执行 `npm ci`，输出文件请使用新名字。以下命令依次复核浏览器记录、重做两组对照和运行完整 T5。
+
+```sh
+npm run analyze:re100 -- --input records/re100-browser-d20-zero.json --out browser-check.local.json
+npm run bench:re100 -- --diameter 20 --speed 0.025 --outlet zero --steps 192000 --stride 8 --out low.local.json
+npm run analyze:re100 -- --input low.local.json --out low-t3.local.json
+npm run bench:re100 -- --diameter 20 --speed 0.1 --outlet zero --steps 48000 --stride 2 --out high.local.json
+npm run analyze:re100 -- --input high.local.json --out high-t3.local.json
+npm run stress:sandbox -- --seconds 600 --seed 20261216 --out stress.local.json
+```
 
 ## 复核交互证据卡
 
 - 两个采样窗共享 24 s 的末帧。指向或轻触图表读取格点、时序样本、逐周期 St 或频谱幅值。「查看判定明细」列出实际使用的完整周期及各项检查。
-- [构建检查](scripts/web-data.ts)对照三份原始文件、T3 记录和分析结果。浏览器单独加载主算例，校验 SHA-256 后调用[共用分析器](src/analysis/re100.ts)。「数据来源」可以下载原始 JSON。网页展示的求解时间来自 Node 预计算。
+- [构建检查](scripts/web-data.ts)对照五份预计算原始文件、T3 记录和分析结果。浏览器单独加载主算例，校验 SHA-256 后调用[共用分析器](src/analysis/re100.ts)。「数据来源」支持下载当前来源的原始 JSON，分别标明 Node 预计算或浏览器实测耗时。
 - 本地首次执行 `npm ci`，再运行 `npm test`、`npm run build` 和 `npm run preview`。使用终端给出的 localhost 地址，或通过 HTTPS 访问，以便使用浏览器的 SHA-256 校验。
 - 逐周期范围描述观测波动，FFT 格距描述频率采样。判定门槛为教学用工程约定，不能据此给出统计置信区间。
 
@@ -100,5 +118,5 @@ Vercel 托管的是本地构建出的 `dist/` 内容。当前 Git 仓库仅保�
 | [第02阶段 · 验收报告](reports/VortexForge-第02阶段-Re20圆柱绕流与守恒测试-验收报告.md) | 流场推进与边界、泊肃叶流 T1、质量守恒 T6、Re = 20 CLI 复跑与带参数的收敛记录 T2。Cd 单独判定，ΔP 仅报告 |
 | [第03阶段 · 验收报告](reports/VortexForge-第03阶段-Re100预计算与分指标判定-验收报告.md) | 核对 DFG 参考区间，进行 T4 合成信号测试，完成 Re = 100 预计算、来源记录和 T3 分指标判定 |
 | [第04阶段 · 验收报告](reports/VortexForge-第04阶段-交互证据卡与上线核验-验收报告.md) | 同次仿真的长短窗证据卡、判定规则、指标与来源核查、生产部署 |
-| 5 | P1 现场复算、沙盒、马赫数对照与 T5 压力测试。P2 视时间另行安排 |
+| [第05阶段 · 验收报告](reports/VortexForge-第05阶段-现场复算与流体沙盒及压力测试-验收报告.md) | P1 现场复算、沙盒、马赫数对照与 T5 压力测试 |
 | 6 | 真实试用观察、视频与 README、Devpost 材料及提交前检查 |
