@@ -21,10 +21,12 @@ function inspect(canvas: HTMLCanvasElement, read: Hover) {
   canvas.onpointerleave = canvas.onpointercancel = () => { tip.hidden = true }
 }
 
+export const VORTICITY_COLORS = [[21,57,161], [22,92,217], [74,154,252], [175,217,254],
+    [248,251,253], [255,199,173], [255,116,83], [237,55,56], [178,16,49]]
+
 // One pixel per cell. Reversing rows places the positive y direction upwards.
 export function field(canvas: HTMLCanvasElement, { snapshot: { nx, ny, values }, parameters: { dx } }: Re100Run) {
-  const palette = [[21,57,161], [22,92,217], [74,154,252], [175,217,254],
-    [248,251,253], [255,199,173], [255,116,83], [237,55,56], [178,16,49]]
+  const palette = VORTICITY_COLORS
   document.querySelectorAll<HTMLElement>('.gradient').forEach(bar => {
     bar.style.background = 'linear-gradient(to right,' + palette.map(rgb => 'rgb(' + rgb + ')').join(',') + ')'
   })
@@ -160,12 +162,15 @@ function points({ cycles, metrics }: Sample, evidence: Evidence) {
 }
 
 function spectrum({ spectrum: { amplitudes, binHz, peakHz }, frequency }: Sample) {
-  const { ctx, canvas, top, bottom, x, y, value, axes, line, dot } = plot('spectrum', 27, 8, 0, 1.25)
-  axes([0,2,4,6,8], [0,.5,1], 1, ' Hz')
-  const k = Math.ceil(8 / binHz)
+  const domain = Math.max(8, 4 * Math.ceil((peakHz ?? 0) / 3))
+  const k = Math.min(Math.ceil(domain / binHz), amplitudes.length - 1)
+  const height = Math.max(.1, Math.max(...amplitudes.slice(0, k + 1)) * 1.15)
+  const tick = Math.max(.1, Math.round(4 * height) / 10)
+  const { ctx, canvas, top, bottom, x, y, value, axes, line, dot } = plot('spectrum', 27, domain, 0, height)
+  axes([0,1,2,3,4].map(i => i * domain / 4), [0, tick, 2 * tick].filter(v => v <= height), 1, ' Hz')
   ctx.save()
   ctx.beginPath()
-  ctx.rect(x(0), top, x(8) - x(0), bottom - top + 1)
+  ctx.rect(x(0), top, x(domain) - x(0), bottom - top + 1)
   ctx.clip()
   ctx.beginPath()
   for (let i = 0; i <= k; i++) ctx.lineTo(x(i * binHz), y(amplitudes[i]!))
@@ -180,17 +185,20 @@ function spectrum({ spectrum: { amplitudes, binHz, peakHz }, frequency }: Sample
   ctx.fillStyle = fill
   ctx.fill()
   ctx.restore()
-  const peak = x(peakHz!)
-  ctx.setLineDash([3, 3])
-  line(peak, top, peak, bottom, teal)
-  ctx.setLineDash([])
-  dot(peak, y(amplitudes[Math.round(peakHz! / binHz)]!), teal)
-  ctx.fillStyle = '#007e7b'
-  ctx.textAlign = 'left'
-  ctx.fillText(peakHz!.toFixed(5) + ' Hz', x(4.35), top + 6)
-  canvas.setAttribute('aria-label', `升力单边幅度谱，显示 0 至 8 Hz，Hann 窗主峰 ${peakHz!.toFixed(5)} Hz，过零频率 ${frequency.crossingHz!.toFixed(5)} Hz`)
+  if (peakHz !== null) {
+    const peak = x(peakHz)
+    ctx.setLineDash([3, 3])
+    line(peak, top, peak, bottom, teal)
+    ctx.setLineDash([])
+    dot(peak, y(amplitudes[Math.round(peakHz / binHz)]!), teal)
+    ctx.fillStyle = '#007e7b'
+    const onRight = peakHz <= domain / 2
+    ctx.textAlign = onRight ? 'right' : 'left'
+    ctx.fillText(peakHz.toFixed(5) + ' Hz', onRight ? x(domain) - 4 : x(0) + 4, top + 6)
+  }
+  canvas.setAttribute('aria-label', `升力单边幅度谱，显示 0 至 ${domain} Hz，Hann 窗主峰 ${peakHz?.toFixed(5) ?? '—'} Hz，过零频率 ${frequency.crossingHz?.toFixed(5) ?? '—'} Hz`)
   inspect(canvas, px => {
-    const i = clamp(Math.round(value(px) / binHz), Math.floor(8 / binHz))
+    const i = clamp(Math.round(value(px) / binHz), Math.min(k, Math.floor(domain / binHz)))
     return `${(i * binHz).toFixed(4)} Hz   幅值 ${amplitudes[i]!.toFixed(5)}`
   })
 }

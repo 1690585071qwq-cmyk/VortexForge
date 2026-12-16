@@ -1,7 +1,7 @@
 import type { Evidence } from '../analysis/re100.ts'
 import { rules, type Verdict } from '../analysis/rules.ts'
 import { icon } from './icons.ts'
-import type { webData } from '../../scripts/web-data.ts'
+import type { MachSummary, webData } from '../../scripts/web-data.ts'
 
 type Sample = Evidence['short']
 type Archive = ReturnType<typeof webData>
@@ -14,13 +14,14 @@ export const metrics = ['st', 'cdMax', 'clMax'] as const
 export const percent = (x: number) => Number((x * 100).toPrecision(4)) + '%'
 export const timing = (r: Sample['range']) => r.firstSeconds.toFixed(3) + '–' + r.lastSeconds.toFixed(3) + ' s'
 
-export function status(v: Verdict) {
+export function status(v: Verdict, compact = false) {
   const [style, text] = ({
     'insufficient-evidence': ['wait', '证据不足'],
     'within-reference': ['ok', '与参考范围一致'],
     'outside-reference': ['alert', '超出参考范围'],
   } as const)[v]
-  return `<span class="state ${style}">${icon(style)}${text}</span>`
+  const short = style === 'ok' ? '范围内' : style === 'alert' ? '超出' : text
+  return `<span class="state ${style}">${icon(style)}${compact ? '<span>' + text + '</span><span>' + short + '</span>' : text}</span>`
 }
 
 export function assessment({cycles, metrics: values}: Sample) {
@@ -48,18 +49,19 @@ export function assessment({cycles, metrics: values}: Sample) {
   </div>${rows}`
 }
 
-function controls({ main, outlet, grid }: Archive) {
-  const row = (label: string, control: Archive['outlet']) => {
+function controls({ main, outlet, grid }: Archive, speeds: MachSummary[]) {
+  const row = (label: string, control: Pick<Archive['outlet'], 'cdMax' | 'clMax'>) => {
     const delta = (d: number) => (d < 0 ? '−' : '+') + Math.abs(d).toFixed(5)
     return `<tr><td>${label}</td><td>${delta(control.cdMax - main.cdMax)}</td><td>${delta(control.clMax - main.clMax)}</td></tr>`
   }
   return `<h3>${icon('inspect')}单变量对照 <small>相对主算例的长窗变化</small></h3>
     <table><thead><tr><th>仅改变一项</th><th>ΔC<sub>D,max</sub></th><th>ΔC<sub>L,max</sub></th></tr></thead>
-    <tbody>${row('出口横向速度外推', outlet)}${row('直径 20 → 30 格', grid)}</tbody></table>
-    <p>偏差成因尚未确定。马赫数与弱可压缩性、插值反弹边界待排查。</p>`
+    <tbody>${row('出口横向速度外推', outlet)}${row('直径 20 → 30 格', grid)}
+      ${speeds.filter(s => s.sha256 !== main.sha256).map(s => row('格子速度 ' + s.meanSpeed.toFixed(3), s)).join('')}</tbody></table>
+    <p>偏差成因未确定。插值反弹边界待排查。</p>`
 }
 
-export function diagnostics(w: Sample, archive: Archive) {
+export function diagnostics(w: Sample, archive?: Archive, speeds: MachSummary[] = []) {
   const { frequency: f, stability: s } = w
   const outside = [w.metrics.cdMax, w.metrics.clMax].some(m => m.verdict === 'outside-reference')
   const prior = s.historyRange
@@ -69,8 +71,9 @@ export function diagnostics(w: Sample, archive: Archive) {
       <div><dt>过零法 / FFT 主峰</dt><dd>${f.crossingHz?.toFixed(5) ?? '—'} / ${f.fftHz?.toFixed(5) ?? '—'} Hz</dd></div>
       <div><dt>频率相对差</dt><dd>${f.relativeDifference === null ? '无法比较' : percent(f.relativeDifference)}　上限 ${percent(rules.maxFftDifference)}</dd></div>
     </dl>
-    ${w.cycles.length < rules.minCycles ? '<p>即使估算值落在参考范围内，周期太少也无法下结论。切换到长采样窗，再看同一次仿真。</p>' : ''}`
-  return `<div>${outside ? controls(archive) : checks}</div>
+    ${w.cycles.length < rules.minCycles ? '<p>即使估算值落在参考范围内，周期太少也无法下结论。切换到长采样窗，再看同一次仿真。</p>' : ''}
+    ${outside && !archive ? '<p>本次仅复算主算例。请切回预计算查看对应的单变量对照。</p>' : ''}`
+  return `<div>${outside && archive ? controls(archive, speeds) : checks}</div>
     <button data-open="details">查看判定明细 ${icon('next')}</button>`
 }
 

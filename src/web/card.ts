@@ -1,5 +1,8 @@
 import { rules } from '../analysis/rules.ts'
-import { archive, loadEvidence } from './data.ts'
+import { archive, loadEvidence, mach } from './data.ts'
+import { comparison } from './mach.ts'
+import { bindReplay, introduction, replaySource, saveReplay } from './live.ts'
+import type { RecordData, Replay } from './replay.ts'
 import { charts, field } from './plots.ts'
 import { assessment, details, diagnostics, percent, timing } from './assessment.ts'
 import { criteria, provenance } from './panels.ts'
@@ -8,10 +11,13 @@ import { icon, type Icon } from './icons.ts'
 const el = (id: string) => document.getElementById(id)!
 const buttons = document.querySelectorAll<HTMLButtonElement>('[data-window]')
 const dialog = document.querySelector('dialog')!
-const panels = { rules: '判定规则', source: '数据来源', details: '判定明细', field: '末帧涡量场' }
+const panels = { rules: '判定规则', source: '数据来源', details: '判定明细', field: '末帧涡量场',
+  replay: '现场复算 · Live Re-run', mach: '马赫数对照' }
 type WindowName = keyof typeof rules.windowsSeconds
 let current: WindowName = 'short'
-let data: Awaited<ReturnType<typeof loadEvidence>> | undefined
+let base: RecordData
+let data: RecordData | Replay | undefined
+let begin: () => void
 
 for (const item of document.querySelectorAll<HTMLElement>('[data-icon]')) {
   item.outerHTML = icon(item.dataset.icon as Icon)
@@ -37,7 +43,7 @@ function select(name: WindowName) {
     button.setAttribute('aria-pressed', String(button.dataset.window === name))
   }
   el('results').innerHTML = assessment(w)
-  el('diagnostics').innerHTML = diagnostics(w, archive)
+  el('diagnostics').innerHTML = data === base ? diagnostics(w, archive, mach) : diagnostics(w)
   el('window-range').textContent = timing(range) + ' · ' + range.samples.toLocaleString('en-US') + ' 点'
   el('count').textContent = cycles.length + ' 个周期'
   const spread = metrics.st.cycleRange!
@@ -50,7 +56,22 @@ function openPanel(id: keyof typeof panels) {
   const panel = el('panel')
   el('dialog-title').textContent = panels[id]
   dialog.classList.toggle('wide', id === 'field')
-  if (id === 'source') panel.innerHTML = provenance(data?.run)
+  dialog.classList.toggle('mach', id === 'mach')
+  if (id === 'source') {
+    if (data && 'elapsedSeconds' in data) {
+      const record = data
+      panel.innerHTML = replaySource(record, base)
+      el('save-live').onclick = () => saveReplay(record)
+    } else panel.innerHTML = provenance(data?.run)
+  }
+  if (id === 'mach') panel.innerHTML = comparison(mach, archive.main.sha256)
+  if (id === 'replay' && base) {
+    panel.innerHTML = introduction(base)
+    el('begin').onclick = () => {
+      dialog.close()
+      begin()
+    }
+  }
   if (id === 'rules') panel.innerHTML = criteria()
   if (id === 'details' && data) panel.innerHTML = details(data.evidence[current], data.evidence.warmupEnd)
   if (id === 'field' && data) {
@@ -74,24 +95,37 @@ dialog.onclick = e => {
     dialog.close()
 }
 
+function display(next: RecordData | Replay) {
+  data = next
+  const { run } = next
+  const { parameters: p, setup, samples } = run
+  const live = 'elapsedSeconds' in next
+  el('origin').textContent = live ? '现场复算' : '预计算'
+  el('origin').classList.toggle('live', live)
+  el('time').textContent = 't = ' + run.snapshot.seconds.toFixed(3) + ' s'
+  el('warmup').textContent = '启动排除 ' + data.evidence.warmupEnd.toFixed(3) + ' s'
+  field(el('vorticity') as HTMLCanvasElement, run)
+  const origin = live ? ['浏览器实测 ' + next.elapsedSeconds.toFixed(2) + ' s']
+    : ['求解 ' + archive.main.solver.commit.slice(0, 7), '分析 ' + archive.main.analysis.commit.slice(0, 7)]
+  const items = [p.nx + ' × ' + p.ny + ' 网格', 'D = ' + p.diameter + ' 格', run.steps.toLocaleString('en-US') + ' 步',
+    `每 ${samples.sampleEvery} 步采样 (${samples.intervalSeconds} s)`, 'τ⁺ = ' + p.rates.tauPlus,
+    '峰值 Ma = ' + setup.inletPeakMach.toFixed(3), ...origin]
+  el('parameters').innerHTML = items.map(t => '<span>' + t + '</span>').join('')
+  select(current)
+  if (dialog.open) {
+    const active = (['source','field','details'] as const).find(id => panels[id] === el('dialog-title').textContent)
+    if (active) openPanel(active)
+  }
+}
+
 async function start() {
   const status = el('status')
   const card = document.querySelector('article')!
   try {
-    data = await loadEvidence()
-    const { run } = data
-    const { parameters: p, setup, samples } = run
-    el('time').textContent = 't = ' + run.snapshot.seconds.toFixed(3) + ' s'
-    el('warmup').textContent = '启动排除 ' + data.evidence.warmupEnd.toFixed(3) + ' s'
-    field(el('vorticity') as HTMLCanvasElement, run)
-    const items = [p.nx + ' × ' + p.ny + ' 网格', 'D = ' + p.diameter + ' 格', run.steps.toLocaleString('en-US') + ' 步',
-      `每 ${samples.sampleEvery} 步采样 (${samples.intervalSeconds} s)`, 'τ⁺ = ' + p.rates.tauPlus,
-      '峰值 Ma = ' + setup.inletPeakMach.toFixed(3), '求解 ' + archive.main.solver.commit.slice(0, 7),
-      '分析 ' + archive.main.analysis.commit.slice(0, 7)]
-    el('parameters').innerHTML = items.map(t => '<span>' + t + '</span>').join('')
+    base = await loadEvidence()
     card.hidden = false
-    select('short')
-    if (dialog.open && el('dialog-title').textContent === panels.source) el('panel').innerHTML = provenance(run)
+    display(base)
+    begin = bindReplay(base, display)
     new ResizeObserver(redraw).observe(document.querySelector('.signals')!)
     status.hidden = true
   } catch (err) {

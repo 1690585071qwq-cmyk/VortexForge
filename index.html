@@ -7,6 +7,7 @@
     <title>VortexForge — Can You Trust a Simulation?</title>
     <link rel="icon" type="image/svg+xml" href="/mark.svg">
     <link rel="stylesheet" href="/src/web/card.css">
+    <link rel="stylesheet" href="/src/web/experiments.css">
     <script type="module" src="/src/web/card.ts"></script>
   </head>
   <body>
@@ -15,6 +16,9 @@
         <a class="brand" href="/"><img src="/mark.svg" alt="" width="36" height="36">VortexForge</a>
         <span class="tagline" lang="en">Can You Trust a Simulation?</span>
         <nav aria-label="实验工具">
+          <button data-open="replay" id="live" disabled><i data-icon="replay"></i>现场复算</button>
+          <button data-open="mach"><i data-icon="compare"></i>马赫数对照</button>
+          <a href="/sandbox.html"><i data-icon="pen"></i>流体沙盒</a>
           <a href="/self-check.html"><i data-icon="cube"></i>T0 自检</a>
           <button data-open="rules"><i data-icon="book"></i>判定规则</button>
           <button data-open="source"><i data-icon="database"></i>数据来源</button>
@@ -36,10 +40,11 @@
         <span class="loader"></span>正在核对预计算记录…
         <noscript>请启用 JavaScript 以查看实测数据。</noscript>
       </div>
-      <article class="card" aria-label="同一份预计算数据的采样分析" hidden>
+      <section id="session" aria-label="浏览器复算状态" hidden></section>
+      <article class="card" aria-label="同一次仿真的采样分析" hidden>
         <section class="field">
           <div class="row">
-            <h2><i data-icon="waves"></i>涡量场 <small>预计算</small><span id="time"></span></h2>
+            <h2><i data-icon="waves"></i>涡量场 <small id="origin">预计算</small><span id="time"></span></h2>
             <div class="scale"><span>ω*</span> −4 <i class="gradient"></i> +4</div>
             <button class="icon-button" data-open="field" aria-label="放大涡量场" title="放大涡量场"><i data-icon="expand"></i></button>
           </div>

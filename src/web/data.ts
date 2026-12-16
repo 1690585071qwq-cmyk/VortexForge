@@ -1,9 +1,11 @@
 import rawUrl from '../../records/re100-d20-zero.json?url'
-import type { webData } from '../../scripts/web-data.ts'
+import type { MachSummary, webData } from '../../scripts/web-data.ts'
 import { analyzeRe100 } from '../analysis/re100.ts'
 import type { Re100Run } from '../benchmarks/re100.ts'
 
 declare const __VF_ARCHIVE__: ReturnType<typeof webData>
+declare const __VF_MACH__: MachSummary[]
+export const mach = __VF_MACH__
 export const archive = __VF_ARCHIVE__
 export { rawUrl }
 

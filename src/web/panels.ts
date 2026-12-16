@@ -55,7 +55,7 @@ export function provenance(run?: Re100Run) {
       <div><dt>时间步长 Δt</dt><dd>${summary.dt} s</dd></div>
       <div><dt>采样间隔</dt><dd>${run.samples.sampleEvery} 步 / ${run.samples.intervalSeconds} s</dd></div>
       <div><dt>启动加速段</dt><dd>${run.setup.rampSteps.toLocaleString('en-US')} 步</dd></div>
-    </dl><p>入口为抛物线速度剖面，出口定密度，横向速度设为零。峰值马赫数处于需要关注的范围，弱可压缩性影响待排查。</p>` : ''}
+    </dl><p>入口为抛物线速度剖面，出口定密度，横向速度设为零。另有三档格子速度的马赫数对照，记录了力系数和末帧平均密度的变化。</p>` : ''}
     <h3>实测耗时与存档</h3>
     <p>求解耗时 ${solver.elapsedSeconds.toFixed(2)} s，记录于 ${solver.platform} ${solver.arch} 的 Node ${solver.node}，三组算例并行运行。网页仅重做信号分析。</p>
     <p>求解启动时间（UTC） ${solver.startedAt}<br>原始文件 <code>${main.file}</code></p>
@@ -64,7 +64,7 @@ export function provenance(run?: Re100Run) {
       原始文件 SHA-256 · source.sha256<code>${main.sha256}</code></div>
     ${run ? download : ''}
     <h3>单变量对照的来源</h3>
-    <p>三个算例的求解和分析提交相同。对照使用相同的物理时长和采样间隔，构建时校验原始文件并重算，只将摘要带入网页。</p>
+    <p>以下出口与网格对照和主算例的求解、分析提交相同。各组采用相同的物理时长和采样间隔。构建时校验原始文件并重做信号分析，网页仅加载对照摘要。格子速度对照的独立提交及摘要见「马赫数对照」。</p>
     ${[outlet, grid].map((c, i) => `<section><b>${i ? '圆柱直径提高到 30 格' : '出口横向速度改为内邻列外推'}</b>
       <p>长窗 Cd_max ${c.cdMax.toFixed(5)}，Cl_max ${c.clMax.toFixed(5)}。</p>
       <div class="hash">${c.file} · SHA-256<code>${c.sha256}</code></div></section>`).join('')}

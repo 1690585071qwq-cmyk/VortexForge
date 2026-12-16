@@ -1,0 +1,97 @@
+nav { gap: clamp(15px, 1.5vw, 23px) }
+nav > * { white-space: nowrap; font-size: 13px }
+nav > :nth-child(3)::after { content: ""; width: 1px; height: 19px; margin-left: 12px; background: var(--line) }
+nav > :first-child { color: var(--blue) }
+nav > :disabled { color: #8190a8; cursor: default }
+#origin.live { color: #057757; background: #e0f7ed }
+#session {
+  display: flex; gap: 18px; align-items: center; margin-bottom: 12px; padding: 12px var(--pad);
+  border: 1px solid #c9dafe; border-radius: 12px; background: #ecf3ff; font-size: 13px; color: #214380;
+}
+#session [role=status], #session progress { flex: 1 }
+#session progress { min-width: 50px; height: 12px; accent-color: var(--blue) }
+#session button { white-space: nowrap }
+#session b { color: var(--blue) }
+#diagnostics table { margin: 5px 0 0 }
+#diagnostics :is(th,td) { padding-block: 3px }
+#diagnostics table + p { min-height: auto; text-wrap: pretty }
+dialog.mach { width: min(740px, 94vw) }
+.comparison { line-height: 1.6 }
+.comparison :is(td, th) { padding: 7px 8px; text-align: right; width: 25% }
+.comparison tr > :first-child { text-align: left }
+.comparison tbody th { border-bottom: 1px solid #e9eef6; background: transparent }
+.comparison tr > :nth-child(3) { background: #edf4ff }
+.comparison small { display: block; color: var(--muted); font-weight: 400 }
+.comparison strong { display: block; font-size: 15px; color: var(--ink) }
+#panel .comparison .state { margin: 2px 0; padding: 3px 6px; font-size: 12px }
+.comparison .state > span:last-child { display: none }
+.field h2 { white-space: nowrap }
+@media (min-width: 961px) and (max-height: 805px) {
+  #diagnostics { padding-top: 9px; gap: 5px }
+  #diagnostics :is(th,td) { padding-block: 2px }
+  #diagnostics p { margin-top: 5px }
+  .metric { padding-block: 11px }
+  .record { padding-block: 9px }
+}
+.bars { margin: 12px 0 18px; color: var(--body); font-size: 13px }
+.bars > div { display: grid; grid-template-columns: 75px auto 80px; gap: 12px; margin-bottom: 7px; align-items: center }
+.bars b { text-align: right }
+.track { height: 10px; background: #edf1f8; border-radius: 3px }
+.track i { display: block; height: 100%; border-radius: 3px; background: #4679ed }
+#panel details { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px }
+#panel summary { color: var(--blue); cursor: pointer; font-weight: 600 }
+@media (max-width: 1200px) {
+  .tagline { display: none }
+}
+@media (max-width: 960px) {
+  nav { gap: 14px }
+  nav svg, nav > :nth-child(3)::after { display: none }
+  nav > :last-child { border: 0; padding: 0 }
+  #session { flex-wrap: wrap; gap: 12px }
+  #session progress { order: 5; flex-basis: 100% }
+  #session button { margin-left: auto }
+}
+@media (max-width: 760px) {
+  .bar .wrap { position: relative; height: auto; justify-content: center; flex-wrap: wrap; padding: 12px 0 6px }
+  .brand { font-size: 19px; margin-right: auto }
+  .brand img { width: 29px; height: 29px }
+  nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; align-items: center;
+    gap: 0 12px; width: 100%; margin-top: 9px; border-top: 1px solid #e7edf5; padding-top: 5px }
+  nav > * { height: 33px; font-size: 13px; gap: 5px; padding-inline: 3px }
+  nav > :last-child { height: 33px }
+  nav > :nth-child(n+4) { position: absolute; top: 10px; font-size: 12px; padding: 0 }
+  nav > :nth-child(4) { right: 120px }
+  nav > :nth-child(5) { right: 60px }
+  nav > :nth-child(6) { right: 0 }
+  nav > :nth-child(-n+3) svg { display: initial; width: 16px; height: 16px }
+  .heading { margin-top: 13px }
+  #session { gap: 6px 12px; font-size: 12px }
+  #session #position { order: 4; width: 100% }
+  #session [role=status] { flex: 1 1 185px }
+  .comparison { font-size: 12px }
+  #panel .comparison :is(td, th) { width: auto; padding: 5px 3px }
+  #panel .comparison .state { font-size: 11px; white-space: normal; text-align: center; padding: 2px 3px }
+  .comparison strong { font-size: 13px }
+  .comparison .state > span:first-of-type, .comparison .state svg { display: none }
+  .comparison .state > span:last-child { display: inline }
+  .comparison td, .comparison th { min-width: 63px; white-space: normal }
+  .comparison small { font-size: 10px }
+  .bars > div { gap: 6px }
+}
+@media (max-width: 455px) {
+  .field .scale { display: none }
+  .comparison th:first-child { font-size: 11px }
+  #panel .comparison :is(td,th) { padding-inline: 2px }
+}
+@media (max-width: 380px) {
+  .brand { font-size: 16px; gap: 3px }
+  .brand img { width: 22px; height: 26px }
+  nav > :nth-child(n+4) { top: 9px; font-size: 11px }
+  nav > :nth-child(4) { right: 103px }
+  nav > :nth-child(5) { right: 51px }
+  nav > * { font-size: 12px }
+  nav > :nth-child(-n+3) svg { width: 14px }
+  .comparison td, .comparison th { min-width: 55px }
+  .comparison strong { font-size: 12px }
+  #panel .comparison .state { font-size: 10px }
+}

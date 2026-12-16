@@ -1,0 +1,117 @@
+nav svg { transform: rotate(180deg) }
+button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.actions { display: flex; gap: 10px }
+.actions button {
+  padding: 0 18px;
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid #d4dfed;
+  color: var(--body);
+  background: white;
+}
+.actions button:hover { background: #edf3ff; color: #133dba }
+#pause { color: white; background: var(--blue); border-color: transparent }
+#pause:hover { background: #1844c0 }
+#pause svg { stroke-width: 3 }
+#pause.resume svg { stroke-width: 2; fill: currentColor }
+.sandbox {
+  grid-template-columns: minmax(0, 1fr) clamp(282px, 25vw, 340px);
+  grid-template-areas: "field result" "record record";
+  grid-template-rows: auto auto;
+}
+.field { align-self: center; padding: var(--pad) }
+.field .row { margin-bottom: 15px }
+.field h2 small.live { color: #067451; background: #e3f7ef }
+.field h2 small.live::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #08a177;
+  margin: 0 5px 2px 0;
+}
+.field .solid { display: flex; align-items: center; gap: 6px; color: var(--body); font-size: 12px }
+.solid::before { content: ""; width: 11px; height: 11px; border-radius: 2px; background: #15243c }
+.map { overflow: hidden; border-radius: 8px }
+.map:has(:focus-visible) { outline: 3px solid #5288ff; outline-offset: 3px }
+#vorticity { touch-action: none; user-select: none }
+#brush {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border: 1.5px solid #15243c;
+  border-radius: 50%;
+  background: #15243c33;
+  box-shadow: 0 0 0 1px white;
+  pointer-events: none;
+}
+#brush.erase { background: #ffffffb3; border-style: dashed }
+.caption, .bounds { display: flex; align-items: center; justify-content: space-between; color: var(--muted) }
+.caption { gap: 8px; margin-top: 13px; font-size: 13px }
+.caption > :first-child { display: flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--body) }
+#probe { text-align: right }
+#notice { background: #fff4db; color: #874a04; padding: 9px 12px; margin-top: 12px; border-radius: 8px }
+aside { justify-content: center; gap: var(--pad) }
+aside section + section { padding-top: var(--pad); border-top: 1px solid var(--line) }
+#clear { height: 32px; gap: 4px; font-size: 13px }
+#clear svg { width: 16px }
+.switch { margin: 13px 0 20px }
+.switch button { flex: 1; padding: 0 5px }
+aside label { font-weight: 600 }
+aside strong { color: var(--blue); font-size: 16px }
+#re-value { font-size: 22px }
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--blue);
+  display: block;
+  margin: 2px 0 0;
+  height: 32px;
+  cursor: pointer;
+}
+.bounds { font-size: 12px }
+aside p { margin-top: 10px; font-size: 13px; color: var(--body); line-height: 1.7; text-wrap: pretty }
+.recoveries { white-space: nowrap; margin-left: auto }
+.recoveries b { color: var(--ink) }
+.fineprint { text-wrap: pretty }
+
+@media (max-width: 1100px) {
+  .switch { margin: 10px 0 14px }
+  aside p { margin-top: 6px }
+}
+@media (max-width: 960px) {
+  .sandbox { grid-template-columns: 100%; grid-template-areas: "field" "result" "record" }
+  aside { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line) }
+  aside section + section { padding: 0 0 0 var(--pad); border-top: none; border-left: 1px solid var(--line) }
+}
+@media (max-width: 660px) {
+  .heading { display: flex; flex-wrap: wrap }
+  .case { display: block; margin: 0 }
+  .actions { gap: 6px }
+  .actions button { padding: 0 11px; gap: 5px; font-size: 13px }
+  .field .row { margin-bottom: 10px }
+  .caption { font-size: 12px; margin-top: 10px }
+  .scale span { display: inline; font-size: 13px; margin: 0 }
+  aside { display: block }
+  aside section + section { margin-top: var(--pad); padding: var(--pad) 0 0; border-left: none; border-top: 1px solid var(--line) }
+  aside p { font-size: 12px }
+  .fineprint { align-items: flex-start }
+}
+@media (max-width: 380px) {
+  :root { --pad: 11px }
+  .actions button { padding-inline: 9px }
+  .actions svg { display: none }
+  .field .row { flex-wrap: wrap; gap: 5px }
+  .field .scale { display: flex }
+  .gradient { width: 40px }
+  .field .solid { font-size: 11px; gap: 3px }
+  .caption { flex-wrap: wrap }
+}
